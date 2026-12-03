@@ -1,0 +1,86 @@
+{
+  "task_id": "debugging_002_en",
+  "family": "debugging",
+  "lang": "en",
+  "system": "You are a developer debugging an incident. Judge only from the tool output provided. Do not speculate beyond it. Follow the requested output format exactly.",
+  "instruction": "Read the tool output together and identify **the point where a profile missing a required key is returned without validation**.\n\nOutput format:\n1) The first line must start with `Root cause:` followed by that **single** location as `file:line`.\n2) From the second line on, explain the reasoning, quoting the tool output.\n\nDo not assume the top stack frame is the root cause.",
+  "tool_outputs": [
+    {
+      "label": "stack_trace",
+      "kind": "text",
+      "content": "Traceback (most recent call last):\n  File \"src/router/dispatch.py\", line 91, in route\n    endpoint = _ENDPOINTS[profile[\"region\"]]\nKeyError: 'region'"
+    },
+    {
+      "label": "effective_config",
+      "kind": "json",
+      "content": "{\n  \"source\": \"config/router.effective.json\",\n  \"profiles\": {\n    \"prod\": {\n      \"region\": \"ap-northeast-2\",\n      \"tier\": \"standard\",\n      \"timeout_ms\": 3000\n    },\n    \"staging\": {\n      \"region\": \"ap-northeast-2\",\n      \"tier\": \"basic\",\n      \"timeout_ms\": 5000\n    },\n    \"default\": {\n      \"tier\": \"basic\",\n      \"timeout_ms\": 5000\n    }\n  },\n  \"active_profile_env\": \"ROUTER_PROFILE\"\n}"
+    },
+    {
+      "label": "boot_log",
+      "kind": "log",
+      "content": "[2026-08-26T04:02:11Z] INFO  boot: ROUTER_PROFILE is not set\n[2026-08-26T04:02:11Z] INFO  config: resolved profile=default\n[2026-08-26T04:02:12Z] ERROR dispatch: KeyError in route()"
+    },
+    {
+      "label": "source_excerpt",
+      "kind": "code",
+      "content": "src/router/config.py:40:    def get_profile(self, name: str | None) -> dict:\nsrc/router/config.py:41:        if name and name in self._profiles:\nsrc/router/config.py:42:            return self._profiles[name]\nsrc/router/config.py:43:        log.info(\"config: resolved profile=default\")\nsrc/router/config.py:44:        return self._profiles[\"default\"]\nsrc/router/dispatch.py:90:    def route(self, profile: dict):\nsrc/router/dispatch.py:91:        endpoint = _ENDPOINTS[profile[\"region\"]]"
+    }
+  ],
+  "judge": {
+    "type": "locations",
+    "answer_line": "Root cause:",
+    "required": [
+      "src/router/config.py:44"
+    ],
+    "excluded": [
+      "src/router/dispatch.py:91"
+    ],
+    "line_tolerance": 2,
+    "require_anchor_for_inexact": true
+  },
+  "reference_pairs": [
+    {
+      "name": "default_profile_has_no_region",
+      "definition": "\"default\": {\n      \"tier\": \"basic\",\n      \"timeout_ms\": 5000\n    }",
+      "use": "return self._profiles[\"default\"]",
+      "note": "default 프로파일에 region 키가 없다는 것이 결함의 정의부다. 세 프로파일을 표로 접으면 「키가 없다」가 「값이 비었다」로 바뀌어 정의부가 사라진다."
+    }
+  ],
+  "source": {
+    "origin": "synthetic",
+    "license": "CC0-1.0",
+    "generated_by": "hand-written (태스크 셋 첫 판, 2026-08-27)",
+    "real_identifiers": "none — 조직·인물·시스템 식별자를 넣지 않았다"
+  },
+  "meta": {
+    "pair": "debugging_002_ko",
+    "authored_in": "ko",
+    "derived_from": "debugging_002_ko (사람 번역)",
+    "answer_line": "Root cause:",
+    "required": [
+      "src/router/config.py:44"
+    ],
+    "excluded": [
+      "src/router/dispatch.py:91"
+    ],
+    "why_required": [
+      "config.py:44 는 default 프로파일을 검증 없이 반환한다. 유효 설정에서 default 에만 region 이 없다는 사실은 설정 JSON 에만 있다"
+    ],
+    "why_excluded": [
+      "dispatch.py:91 은 예외가 드러난 곳이다. 여기를 고치면 증상만 가린다"
+    ],
+    "compression_sensitivity_hint": "json",
+    "notes": "설정 JSON 에서 default 프로파일의 키 목록이 사라지면 풀 수 없다. JSON 키 축약·빈 값 제거형 압축의 손상이 드러나야 하는 케이스다.",
+    "superseded_judge": {
+      "replaced_on": "2026-08-29",
+      "reason": "위치 판정기 v2 로 교체. 이 스펙은 답 줄의 `파일:줄번호` 정확 일치를 요구해, 결함을 맞게 짚고 줄 번호가 한두 줄 어긋난 답을 실패로 찍었다. METHODOLOGY §9.3-10/12 참조. 과거 레코드 재채점을 위해 원문 그대로 남긴다.",
+      "spec": {
+        "type": "regex_all",
+        "patterns": [
+          "(?m)^\\W{0,6}Root cause:\\W{0,6}[^\\n]*src/router/config\\.py:44",
+          "(?m)^\\W{0,6}Root cause:\\W{0,6}(?=[^\\n]*src/router/config\\.py:44)(?![^\\n]*src/router/dispatch\\.py:91)"
+        ]
+      }
+    }
+  }
+}

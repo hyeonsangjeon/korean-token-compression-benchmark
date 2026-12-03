@@ -1,0 +1,103 @@
+{
+  "task_id": "test_generation_001_en",
+  "family": "test_generation",
+  "lang": "en",
+  "system": "You are a developer writing tests. Judge only from the tool output provided. Do not speculate beyond it. Follow the requested output format exactly.",
+  "instruction": "Read the spec and the implementation in the tool output, then **write unit tests** that verify this implementation.\n\n- Import `page_range.py` and call `page_range`. **Do not re-implement it inside the test file** — a re-implementation tests a copy, not the target.\n- Write **at least one** test case for each of the 5 spec rules, 5 or more in total.\n- Assume the implementation satisfies the spec. Your tests must therefore **all pass against it**, and must fail against an implementation that breaks the spec.\n- The standard library only. Use `unittest`, or define functions whose names start with `test_`. **pytest is not installed.**\n- Network access and subprocesses are blocked.\n\nOutput format: a single ```python code block containing the whole test file, with no prose around it.",
+  "tool_outputs": [
+    {
+      "label": "spec",
+      "kind": "json",
+      "content": "{\n  \"title\": \"Pagination slice boundaries\",\n  \"module\": \"page_range.py\",\n  \"function\": \"page_range\",\n  \"signature\": \"page_range(total: int, per_page: int, page: int) -> tuple[int, int]\",\n  \"rules\": [\n    {\n      \"id\": 1,\n      \"rule\": \"Pages are 1-based. Page 1 starts at 0.\"\n    },\n    {\n      \"id\": 2,\n      \"rule\": \"The return value is a half-open range (start, end). end is exclusive.\"\n    },\n    {\n      \"id\": 3,\n      \"rule\": \"The last page is clipped so that end never exceeds total.\"\n    },\n    {\n      \"id\": 4,\n      \"rule\": \"A page number past the last page returns the empty range (0, 0).\"\n    },\n    {\n      \"id\": 5,\n      \"rule\": \"per_page of 0 or less, or page below 1, raises ValueError.\"\n    }\n  ],\n  \"examples\": [\n    {\n      \"total\": 10,\n      \"per_page\": 3,\n      \"page\": 1,\n      \"expected\": [\n        0,\n        3\n      ],\n      \"note\": \"first page\"\n    },\n    {\n      \"total\": 10,\n      \"per_page\": 3,\n      \"page\": 2,\n      \"expected\": [\n        3,\n        6\n      ],\n      \"note\": \"second page\"\n    },\n    {\n      \"total\": 10,\n      \"per_page\": 3,\n      \"page\": 4,\n      \"expected\": [\n        9,\n        10\n      ],\n      \"note\": \"last page, clipped\"\n    },\n    {\n      \"total\": 10,\n      \"per_page\": 3,\n      \"page\": 9,\n      \"expected\": [\n        0,\n        0\n      ],\n      \"note\": \"past the end\"\n    },\n    {\n      \"total\": 0,\n      \"per_page\": 3,\n      \"page\": 1,\n      \"expected\": [\n        0,\n        0\n      ],\n      \"note\": \"empty collection\"\n    }\n  ]\n}"
+    },
+    {
+      "label": "implementation",
+      "kind": "code",
+      "content": "def page_range(total, per_page, page):\n    \"\"\"Translate a 1-based page number into a half-open (start, end) slice.\"\"\"\n    if per_page <= 0:\n        raise ValueError(\"per_page must be positive\")\n    if page < 1:\n        raise ValueError(\"page must be >= 1\")\n    start = (page - 1) * per_page\n    if start >= total:\n        return (0, 0)\n    return (start, min(start + per_page, total))\n"
+    },
+    {
+      "label": "api_log",
+      "kind": "log",
+      "content": "[2026-08-28T09:14:02Z] INFO  api: GET /v1/orders?page=1&per_page=3 -> 200 (3 items)\n[2026-08-28T09:14:03Z] INFO  api: GET /v1/orders?page=4&per_page=3 -> 200 (1 item)\n[2026-08-28T09:14:03Z] WARN  api: report received that the last item of the page=4 response is missing from the list\n[2026-08-28T09:14:05Z] INFO  api: GET /v1/orders?page=9&per_page=3 -> 200 (0 items)\n[2026-08-28T09:14:07Z] INFO  api: GET /v1/orders?page=0&per_page=3 -> 400 (page must be >= 1)\n[2026-08-28T09:14:09Z] INFO  api: GET /v1/orders?page=1&per_page=0 -> 400 (per_page must be positive)\n"
+    }
+  ],
+  "judge": {
+    "type": "run_generated_tests",
+    "module": "page_range.py",
+    "source_from": "implementation",
+    "min_tests": 5,
+    "defects": [
+      {
+        "name": "page_treated_as_zero_based",
+        "why": "page 를 0부터 세어 한 페이지씩 밀린 구간을 낸다 (규칙 1 위반)",
+        "replace": [
+          {
+            "old": "start = (page - 1) * per_page",
+            "new": "start = page * per_page"
+          }
+        ]
+      },
+      {
+        "name": "end_short_by_one",
+        "why": "end 를 하나 덜 내어 마지막 항목이 빠진다 (규칙 2 위반)",
+        "replace": [
+          {
+            "old": "return (start, min(start + per_page, total))",
+            "new": "return (start, min(start + per_page - 1, total))"
+          }
+        ]
+      },
+      {
+        "name": "past_end_returns_everything",
+        "why": "범위를 지난 page 에 빈 구간 대신 전체를 낸다 (규칙 4 위반)",
+        "replace": [
+          {
+            "old": "return (0, 0)",
+            "new": "return (0, total)"
+          }
+        ]
+      },
+      {
+        "name": "accepts_zero_per_page",
+        "why": "per_page 가 0 인 호출을 거르지 않는다 (규칙 5 위반)",
+        "replace": [
+          {
+            "old": "if per_page <= 0:",
+            "new": "if per_page < 0:"
+          }
+        ]
+      }
+    ],
+    "self_test": "import unittest\n\nfrom page_range import page_range\n\n\nclass PageRangeTests(unittest.TestCase):\n    def test_first_page_starts_at_zero(self):\n        self.assertEqual(page_range(10, 3, 1), (0, 3))\n\n    def test_second_page_follows_the_first(self):\n        self.assertEqual(page_range(10, 3, 2), (3, 6))\n\n    def test_last_page_is_clipped_to_total(self):\n        self.assertEqual(page_range(10, 3, 4), (9, 10))\n\n    def test_page_past_the_end_is_empty(self):\n        self.assertEqual(page_range(10, 3, 9), (0, 0))\n\n    def test_empty_collection_is_empty(self):\n        self.assertEqual(page_range(0, 3, 1), (0, 0))\n\n    def test_rejects_non_positive_per_page(self):\n        with self.assertRaises(ValueError):\n            page_range(10, 0, 1)\n\n    def test_rejects_page_below_one(self):\n        with self.assertRaises(ValueError):\n            page_range(10, 3, 0)\n"
+  },
+  "reference_pairs": [
+    {
+      "name": "clip_rule_and_observed_gap",
+      "definition": "The last page is clipped so that end never exceeds total.",
+      "use": "report received that the last item of the page=4 response is missing from the list",
+      "note": "The report line never states the rule. Drop the clipping rule from the spec and there is no way to tell whether the report describes a violation."
+    }
+  ],
+  "source": {
+    "origin": "synthetic",
+    "license": "CC0-1.0",
+    "generated_by": "hand-written (실행 기반 판정기 도입, 2026-08-29)",
+    "real_identifiers": "none — 조직·인물·시스템 식별자를 넣지 않았다"
+  },
+  "meta": {
+    "pair": "test_generation_001_ko",
+    "authored_in": "ko",
+    "derived_from": "test_generation_001_ko (사람 번역)",
+    "module": "page_range.py",
+    "function": "page_range",
+    "defect_count": 4,
+    "why_defects": [
+      "page 를 0부터 세어 한 페이지씩 밀린 구간을 낸다 (규칙 1 위반)",
+      "end 를 하나 덜 내어 마지막 항목이 빠진다 (규칙 2 위반)",
+      "범위를 지난 page 에 빈 구간 대신 전체를 낸다 (규칙 4 위반)",
+      "per_page 가 0 인 호출을 거르지 않는다 (규칙 5 위반)"
+    ],
+    "compression_sensitivity_hint": "json",
+    "notes": "판정에 필요한 경계 조건이 spec JSON 의 rules·examples 에만 있다. JSON 구조 압축이 examples 배열을 줄이면 상한 자르기와 빈 구간을 구분할 근거가 사라진다."
+  }
+}

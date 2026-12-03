@@ -1,0 +1,6 @@
+# 하네스 실행에 필요한 최소 의존성
+PyYAML>=6.0
+
+# 선택: 로컬 토큰 추정(진단용). billable token 계산에는 쓰이지 않는다.
+# tiktoken>=0.7
+# transformers>=4.40

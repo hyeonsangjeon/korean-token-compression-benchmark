@@ -1,0 +1,31 @@
+{
+  "task_id": "smoke_code_review_en",
+  "family": "smoke",
+  "lang": "en",
+  "system": "You are a code reviewer. Cite defects grounded in the provided static-analysis output and diff. Do not speculate beyond the evidence.",
+  "instruction": "From the linter output above, select the items that actually need fixing, cite each as `file:line`, and explain why in one paragraph.",
+  "tool_outputs": [
+    {
+      "label": "linter",
+      "kind": "json",
+      "content": "{\n  \"tool\": \"example-linter\",\n  \"version\": \"0.0.0\",\n  \"summary\": {\"errors\": 2, \"warnings\": 3, \"info\": 5},\n  \"findings\": [\n    {\"id\": \"E1001\", \"severity\": \"error\", \"file\": \"src/auth.py\", \"line\": 42, \"rule\": \"unvalidated-input\", \"message\": \"request parameter reaches the query without validation\", \"snippet\": \"query = f\\\"SELECT * FROM users WHERE id={user_id}\\\"\"},\n    {\"id\": \"E1002\", \"severity\": \"error\", \"file\": \"src/auth.py\", \"line\": 77, \"rule\": \"bare-except\", \"message\": \"exception is swallowed\", \"snippet\": \"except: pass\"},\n    {\"id\": \"W2001\", \"severity\": \"warning\", \"file\": \"src/util.py\", \"line\": 12, \"rule\": \"unused-import\", \"message\": \"unused import\", \"snippet\": \"import json\"},\n    {\"id\": \"W2002\", \"severity\": \"warning\", \"file\": \"src/util.py\", \"line\": 30, \"rule\": \"line-too-long\", \"message\": \"122 chars\", \"snippet\": \"...\"},\n    {\"id\": \"W2003\", \"severity\": \"warning\", \"file\": \"tests/test_util.py\", \"line\": 8, \"rule\": \"assert-constant\", \"message\": \"constant assertion\", \"snippet\": \"assert True\"}\n  ]\n}"
+    },
+    {
+      "label": "test_runner",
+      "kind": "log",
+      "content": "[2026-08-24T09:00:00Z] INFO  runner: collected 24 tests\n[2026-08-24T09:00:01Z] INFO  runner: tests/test_auth.py ........\n[2026-08-24T09:00:02Z] INFO  runner: tests/test_util.py ......\n[2026-08-24T09:00:03Z] WARN  runner: tests/test_util.py::test_noop constant assertion detected\n[2026-08-24T09:00:04Z] INFO  runner: 24 passed, 0 failed (4.1s)"
+    }
+  ],
+  "judge": {
+    "type": "always_pass"
+  },
+  "source": {
+    "origin": "synthetic",
+    "license": "CC0-1.0",
+    "generated_by": "hand-written smoke fixture"
+  },
+  "meta": {
+    "purpose": "Harness wiring check only. Not a benchmark task.",
+    "pair": "smoke_code_review_ko"
+  }
+}

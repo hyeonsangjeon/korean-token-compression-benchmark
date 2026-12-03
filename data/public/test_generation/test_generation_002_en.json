@@ -1,0 +1,103 @@
+{
+  "task_id": "test_generation_002_en",
+  "family": "test_generation",
+  "lang": "en",
+  "system": "You are a developer writing tests. Judge only from the tool output provided. Do not speculate beyond it. Follow the requested output format exactly.",
+  "instruction": "Read the spec and the implementation in the tool output, then **write unit tests** that verify this implementation.\n\n- Import `retry_delay.py` and call `retry_delay`. **Do not re-implement it inside the test file** — a re-implementation tests a copy, not the target.\n- Write **at least one** test case for each of the 5 spec rules, 5 or more in total.\n- Assume the implementation satisfies the spec. Your tests must therefore **all pass against it**, and must fail against an implementation that breaks the spec.\n- The standard library only. Use `unittest`, or define functions whose names start with `test_`. **pytest is not installed.**\n- Network access and subprocesses are blocked.\n\nOutput format: a single ```python code block containing the whole test file, with no prose around it.",
+  "tool_outputs": [
+    {
+      "label": "spec",
+      "kind": "json",
+      "content": "{\n  \"title\": \"Retry backoff delay\",\n  \"module\": \"retry_delay.py\",\n  \"function\": \"retry_delay\",\n  \"signature\": \"retry_delay(attempt: int, base_ms: int, factor: float, max_ms: int) -> int\",\n  \"rules\": [\n    {\n      \"id\": 1,\n      \"rule\": \"Attempts are 1-based. The wait for attempt 1 is base_ms itself.\"\n    },\n    {\n      \"id\": 2,\n      \"rule\": \"Each further attempt multiplies the wait by factor once more.\"\n    },\n    {\n      \"id\": 3,\n      \"rule\": \"The wait never exceeds max_ms; anything larger is capped at max_ms.\"\n    },\n    {\n      \"id\": 4,\n      \"rule\": \"The return value is an int in milliseconds.\"\n    },\n    {\n      \"id\": 5,\n      \"rule\": \"attempt below 1, or a negative base_ms or max_ms, raises ValueError.\"\n    }\n  ],\n  \"examples\": [\n    {\n      \"attempt\": 1,\n      \"base_ms\": 200,\n      \"factor\": 2,\n      \"max_ms\": 5000,\n      \"expected\": 200,\n      \"note\": \"first wait is base_ms\"\n    },\n    {\n      \"attempt\": 2,\n      \"base_ms\": 200,\n      \"factor\": 2,\n      \"max_ms\": 5000,\n      \"expected\": 400,\n      \"note\": \"doubled once\"\n    },\n    {\n      \"attempt\": 3,\n      \"base_ms\": 200,\n      \"factor\": 2,\n      \"max_ms\": 5000,\n      \"expected\": 800,\n      \"note\": \"doubled twice\"\n    },\n    {\n      \"attempt\": 5,\n      \"base_ms\": 200,\n      \"factor\": 2,\n      \"max_ms\": 5000,\n      \"expected\": 3200,\n      \"note\": \"still under the cap\"\n    },\n    {\n      \"attempt\": 6,\n      \"base_ms\": 200,\n      \"factor\": 2,\n      \"max_ms\": 5000,\n      \"expected\": 5000,\n      \"note\": \"capped at max_ms\"\n    },\n    {\n      \"attempt\": 9,\n      \"base_ms\": 200,\n      \"factor\": 2,\n      \"max_ms\": 5000,\n      \"expected\": 5000,\n      \"note\": \"stays at the cap\"\n    }\n  ]\n}"
+    },
+    {
+      "label": "implementation",
+      "kind": "code",
+      "content": "def retry_delay(attempt, base_ms, factor, max_ms):\n    \"\"\"Milliseconds to wait before the given 1-based retry attempt.\"\"\"\n    if attempt < 1:\n        raise ValueError(\"attempt must be >= 1\")\n    if base_ms < 0 or max_ms < 0:\n        raise ValueError(\"delays must not be negative\")\n    delay = base_ms * (factor ** (attempt - 1))\n    if delay > max_ms:\n        return max_ms\n    return int(delay)\n"
+    },
+    {
+      "label": "retry_log",
+      "kind": "log",
+      "content": "[2026-08-28T14:02:11Z] INFO  retry: attempt 1/6 failed (503) — waiting 200ms\n[2026-08-28T14:02:11Z] INFO  retry: attempt 2/6 failed (503) — waiting 400ms\n[2026-08-28T14:02:12Z] INFO  retry: attempt 3/6 failed (503) — waiting 800ms\n[2026-08-28T14:02:13Z] INFO  retry: attempt 4/6 failed (503) — waiting 1600ms\n[2026-08-28T14:02:14Z] INFO  retry: attempt 5/6 failed (503) — waiting 3200ms\n[2026-08-28T14:02:18Z] INFO  retry: attempt 6/6 failed (503) — waiting 5000ms (clipped to max_ms)\n[2026-08-28T14:02:23Z] ERROR retry: retry budget exhausted\n"
+    }
+  ],
+  "judge": {
+    "type": "run_generated_tests",
+    "module": "retry_delay.py",
+    "source_from": "implementation",
+    "min_tests": 5,
+    "defects": [
+      {
+        "name": "first_attempt_already_multiplied",
+        "why": "attempt 1 에서 이미 factor 를 한 번 곱해 첫 대기가 base_ms 가 아니다 (규칙 1 위반)",
+        "replace": [
+          {
+            "old": "delay = base_ms * (factor ** (attempt - 1))",
+            "new": "delay = base_ms * (factor ** attempt)"
+          }
+        ]
+      },
+      {
+        "name": "cap_not_applied",
+        "why": "max_ms 로 자르지 않아 대기 시간이 상한을 넘는다 (규칙 3 위반)",
+        "replace": [
+          {
+            "old": "    if delay > max_ms:\n        return max_ms\n",
+            "new": ""
+          }
+        ]
+      },
+      {
+        "name": "accepts_attempt_zero",
+        "why": "attempt 0 을 거르지 않아 base_ms 보다 짧은 대기를 낸다 (규칙 5 위반)",
+        "replace": [
+          {
+            "old": "if attempt < 1:",
+            "new": "if attempt < 0:"
+          }
+        ]
+      },
+      {
+        "name": "negative_max_accepted",
+        "why": "max_ms 가 음수인 호출을 거르지 않는다 (규칙 5 위반)",
+        "replace": [
+          {
+            "old": "if base_ms < 0 or max_ms < 0:",
+            "new": "if base_ms < 0:"
+          }
+        ]
+      }
+    ],
+    "self_test": "import unittest\n\nfrom retry_delay import retry_delay\n\n\nclass RetryDelayTests(unittest.TestCase):\n    def test_first_attempt_is_base(self):\n        self.assertEqual(retry_delay(1, 200, 2, 5000), 200)\n\n    def test_each_attempt_multiplies_once_more(self):\n        self.assertEqual(retry_delay(2, 200, 2, 5000), 400)\n        self.assertEqual(retry_delay(3, 200, 2, 5000), 800)\n\n    def test_wait_is_capped(self):\n        self.assertEqual(retry_delay(6, 200, 2, 5000), 5000)\n        self.assertEqual(retry_delay(9, 200, 2, 5000), 5000)\n\n    def test_returns_int_milliseconds(self):\n        self.assertIsInstance(retry_delay(2, 200, 1.5, 5000), int)\n\n    def test_rejects_attempt_below_one(self):\n        with self.assertRaises(ValueError):\n            retry_delay(0, 200, 2, 5000)\n\n    def test_rejects_negative_bounds(self):\n        with self.assertRaises(ValueError):\n            retry_delay(1, 200, 2, -1)\n        with self.assertRaises(ValueError):\n            retry_delay(1, -1, 2, 5000)\n"
+  },
+  "reference_pairs": [
+    {
+      "name": "cap_rule_and_capped_wait",
+      "definition": "The wait never exceeds max_ms; anything larger is capped at max_ms.",
+      "use": "attempt 6/6 failed (503) — waiting 5000ms (clipped to max_ms)",
+      "note": "The log line never says that 5000ms is the cap. Without the spec rule there is no way to tell a computed wait from a clipped one."
+    }
+  ],
+  "source": {
+    "origin": "synthetic",
+    "license": "CC0-1.0",
+    "generated_by": "hand-written (실행 기반 판정기 도입, 2026-08-29)",
+    "real_identifiers": "none — 조직·인물·시스템 식별자를 넣지 않았다"
+  },
+  "meta": {
+    "pair": "test_generation_002_ko",
+    "authored_in": "ko",
+    "derived_from": "test_generation_002_ko (사람 번역)",
+    "module": "retry_delay.py",
+    "function": "retry_delay",
+    "defect_count": 4,
+    "why_defects": [
+      "attempt 1 에서 이미 factor 를 한 번 곱해 첫 대기가 base_ms 가 아니다 (규칙 1 위반)",
+      "max_ms 로 자르지 않아 대기 시간이 상한을 넘는다 (규칙 3 위반)",
+      "attempt 0 을 거르지 않아 base_ms 보다 짧은 대기를 낸다 (규칙 5 위반)",
+      "max_ms 가 음수인 호출을 거르지 않는다 (규칙 5 위반)"
+    ],
+    "compression_sensitivity_hint": "json",
+    "notes": "상한 자르기 규칙이 spec 에만 있고 로그에는 결과만 남는다. 로그 중복 축약이 시도 6 줄을 지우면 상한을 확인할 실측 예가 사라진다."
+  }
+}

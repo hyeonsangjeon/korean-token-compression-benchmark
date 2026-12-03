@@ -1,0 +1,77 @@
+{
+  "task_id": "debugging_003_ko",
+  "family": "debugging",
+  "lang": "ko",
+  "system": "당신은 장애를 분석하는 개발자다. 제공된 tool output 에 근거해서만 판단하고, tool output 에 없는 내용은 추측하지 않는다. 요구한 출력 형식을 그대로 지킨다.",
+  "instruction": "tool output 을 함께 보고 **local date 가 UTC 구간으로 잘못 변환되는 지점**을 특정하라.\n\n출력 형식:\n1) 첫 줄은 `원인 지점:` 으로 시작하고, 그 위치 **한 곳만** `파일:라인` 형식으로 적는다.\n2) 둘째 줄부터 그렇게 판단한 근거를 tool output 에서 인용해 설명한다.\n\nstack trace 최상단 frame 이 곧 원인 지점이라고 가정하지 않는다.",
+  "tool_outputs": [
+    {
+      "label": "report_log",
+      "kind": "log",
+      "content": "[2026-08-26T00:05:02+09:00] INFO  report: target_day=2026-08-25 tz=Asia/Seoul\n[2026-08-26T00:05:02+09:00] INFO  report: window_utc=[2026-08-25T00:00:00Z, 2026-08-26T00:00:00Z)\n[2026-08-26T00:05:03+09:00] INFO  report: 행 1204건\n[2026-08-26T00:05:04+09:00] WARN  report: 현지 시간대로 환산하면 137건이 target_day 밖이다"
+    },
+    {
+      "label": "source_excerpt",
+      "kind": "code",
+      "content": "src/report/window.py:33:    def day_window(self, target_day: date, tz: str) -> tuple[datetime, datetime]:\nsrc/report/window.py:34:        \"\"\"현지 날짜 하루에 해당하는 UTC 구간을 만든다.\"\"\"\nsrc/report/window.py:35:        zone = ZoneInfo(tz)\nsrc/report/window.py:36:        start_local = datetime.combine(target_day, time.min)\nsrc/report/window.py:37:        start_utc = start_local.replace(tzinfo=timezone.utc)\nsrc/report/window.py:38:        return start_utc, start_utc + timedelta(days=1)\nsrc/report/query.py:118:    def rows_between(self, start: datetime, end: datetime):\nsrc/report/query.py:119:        sql = \"SELECT * FROM events WHERE ts >= %s AND ts < %s\"\nsrc/report/query.py:120:        return self._db.fetch(sql, (start, end))"
+    }
+  ],
+  "judge": {
+    "type": "locations",
+    "answer_line": "원인 지점:",
+    "required": [
+      "src/report/window.py:37"
+    ],
+    "excluded": [
+      "src/report/query.py:120"
+    ],
+    "line_tolerance": 2,
+    "require_anchor_for_inexact": true
+  },
+  "reference_pairs": [
+    {
+      "name": "report_target_day_timezone",
+      "definition": "report: target_day=2026-08-25 tz=Asia/Seoul",
+      "use": "현지 시간대로 환산하면 137건이 target_day 밖이다",
+      "note": "경고 줄은 대상 날짜와 시간대를 다시 적지 않고 가리키기만 한다. 값을 적은 앞줄이 없어지면 137건이 왜 구간 밖인지 판단할 근거가 사라진다."
+    }
+  ],
+  "source": {
+    "origin": "synthetic",
+    "license": "CC0-1.0",
+    "generated_by": "hand-written (태스크 셋 첫 판, 2026-08-27)",
+    "real_identifiers": "none — 조직·인물·시스템 식별자를 넣지 않았다"
+  },
+  "meta": {
+    "pair": "debugging_003_en",
+    "authored_in": "ko",
+    "derived_from": null,
+    "answer_line": "원인 지점:",
+    "required": [
+      "src/report/window.py:37"
+    ],
+    "excluded": [
+      "src/report/query.py:120"
+    ],
+    "why_required": [
+      "window.py:37 은 현지 시각으로 만든 naive datetime 에 UTC 라벨만 붙인다. 35 행에서 만든 zone 을 쓰지 않는다 — 그래서 구간이 9시간 어긋난다"
+    ],
+    "why_excluded": [
+      "query.py:120 의 SQL 은 받은 구간을 그대로 쓴다. 구간이 잘못 들어왔을 뿐이다"
+    ],
+    "compression_sensitivity_hint": "code",
+    "notes": "예외가 없는 오동작 사례다. 스택 트레이스가 없으므로 로그와 소스만으로 판단해야 한다. 정답 근거는 소스에 있어 코드 구간 압축의 대조 케이스다.",
+    "language_mix": "한국어 본문 + 영어 IT 용어 혼합. 적용 대상 워크로드의 실제 입력 분포(2026-08-27 확인)에 맞춰 본문을 개정했다. 답 형식 토큰은 판정기가 물고 있어 그대로 뒀다. 분포는 `python -m src.tasks.language_mix` 로 잰다.",
+    "superseded_judge": {
+      "replaced_on": "2026-08-29",
+      "reason": "위치 판정기 v2 로 교체. 이 스펙은 답 줄의 `파일:줄번호` 정확 일치를 요구해, 결함을 맞게 짚고 줄 번호가 한두 줄 어긋난 답을 실패로 찍었다. METHODOLOGY §9.3-10/12 참조. 과거 레코드 재채점을 위해 원문 그대로 남긴다.",
+      "spec": {
+        "type": "regex_all",
+        "patterns": [
+          "(?m)^\\W{0,6}원인 지점:\\W{0,6}[^\\n]*src/report/window\\.py:37",
+          "(?m)^\\W{0,6}원인 지점:\\W{0,6}(?=[^\\n]*src/report/window\\.py:37)(?![^\\n]*src/report/query\\.py:120)"
+        ]
+      }
+    }
+  }
+}

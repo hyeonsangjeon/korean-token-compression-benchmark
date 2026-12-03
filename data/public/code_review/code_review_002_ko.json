@@ -1,0 +1,81 @@
+{
+  "task_id": "code_review_002_ko",
+  "family": "code_review",
+  "lang": "ko",
+  "system": "당신은 code review 를 하는 시니어 개발자다. 제공된 tool output 에 근거해서만 판단하고, tool output 에 없는 내용은 추측하지 않는다. 요구한 출력 형식을 그대로 지킨다.",
+  "instruction": "tool output 을 함께 보고, 이 diff 에서 **실제로 고쳐야 하는 결함**만 고른다.\n\n출력 형식:\n1) 첫 줄은 `수정 대상:` 으로 시작하고, 고쳐야 하는 위치를 `파일:라인` 형식으로 쉼표로 구분해 **한 줄에** 나열한다.\n2) 둘째 줄부터 각 위치를 왜 고쳐야 하는지 근거와 함께 설명한다.\n\nstatic analysis 가 보고한 것이라도 false positive 면 첫 줄에 넣지 않는다. static analysis 가 놓친 결함이 있으면 첫 줄에 포함한다.",
+  "tool_outputs": [
+    {
+      "label": "config_xref",
+      "kind": "json",
+      "content": "{\n  \"tool\": \"config-xref\",\n  \"version\": \"0.9.0\",\n  \"note\": \"설정 스키마 선언과 설정 키 읽기를 한자리에 모은 색인이다. 일치 여부는 판정하지 않는다.\",\n  \"findings\": [\n    {\n      \"id\": \"I5001\",\n      \"severity\": \"info\",\n      \"file\": \"src/queue/schema.py\",\n      \"line\": 19,\n      \"rule\": \"config-schema-field\",\n      \"message\": \"설정 스키마 필드 선언\",\n      \"snippet\": \"    retry_after_msec: int = 500\"\n    },\n    {\n      \"id\": \"I5002\",\n      \"severity\": \"info\",\n      \"file\": \"src/queue/consumer.py\",\n      \"line\": 214,\n      \"rule\": \"config-key-read\",\n      \"message\": \"설정 키 읽기\",\n      \"snippet\": \"    delay = cfg[\\\"retry_after_ms\\\"] / 1000.0\"\n    },\n    {\n      \"id\": \"I5003\",\n      \"severity\": \"info\",\n      \"file\": \"src/queue/metrics.py\",\n      \"line\": 88,\n      \"rule\": \"config-key-read\",\n      \"message\": \"설정 키 읽기\",\n      \"snippet\": \"    window = cfg[\\\"metrics_window_sec\\\"]\"\n    },\n    {\n      \"id\": \"I5004\",\n      \"severity\": \"info\",\n      \"file\": \"src/queue/schema.py\",\n      \"line\": 24,\n      \"rule\": \"config-schema-field\",\n      \"message\": \"설정 스키마 필드 선언\",\n      \"snippet\": \"    metrics_window_sec: int = 60\"\n    },\n    {\n      \"id\": \"I5005\",\n      \"severity\": \"info\",\n      \"file\": \"src/queue/consumer.py\",\n      \"line\": 231,\n      \"rule\": \"config-key-read\",\n      \"message\": \"설정 키 읽기\",\n      \"snippet\": \"    batch = cfg[\\\"batch_size\\\"]\"\n    },\n    {\n      \"id\": \"I5006\",\n      \"severity\": \"info\",\n      \"file\": \"src/queue/schema.py\",\n      \"line\": 31,\n      \"rule\": \"config-schema-field\",\n      \"message\": \"설정 스키마 필드 선언\",\n      \"snippet\": \"    batch_size: int = 32\"\n    }\n  ]\n}"
+    },
+    {
+      "label": "consumer_log",
+      "kind": "log",
+      "content": "[2026-08-26T02:14:03Z] INFO  consumer: 메시지 32건 확보\n[2026-08-26T02:14:03Z] INFO  consumer: 처리 시작 batch=32\n[2026-08-26T02:14:03Z] ERROR consumer: 핸들러에서 KeyError 발생, 메시지를 큐로 되돌림\n[2026-08-26T02:14:04Z] INFO  consumer: 메시지 32건 확보\n[2026-08-26T02:14:04Z] ERROR consumer: 핸들러에서 KeyError 발생, 메시지를 큐로 되돌림\n[2026-08-26T02:14:05Z] WARN  consumer: 같은 메시지가 3회 이상 되돌아왔다"
+    }
+  ],
+  "judge": {
+    "type": "locations",
+    "answer_line": "수정 대상:",
+    "required": [
+      "src/queue/consumer.py:214",
+      "src/queue/schema.py:19"
+    ],
+    "excluded": [
+      "src/queue/metrics.py:88"
+    ],
+    "line_tolerance": 2,
+    "require_anchor_for_inexact": true
+  },
+  "reference_pairs": [
+    {
+      "name": "retry_after_key_name",
+      "definition": "    retry_after_msec: int = 500",
+      "use": "    delay = cfg[\"retry_after_ms\"] / 1000.0",
+      "note": "스키마가 선언한 키 이름과 소비자가 읽는 키 이름이 다른 것이 이 fixture 의 결함이다. 한쪽만 남으면 결함 자체가 성립하지 않는다. 정의부와 사용부가 둘 다 압축 대상 JSON 안에 있다."
+    }
+  ],
+  "source": {
+    "origin": "synthetic",
+    "license": "CC0-1.0",
+    "generated_by": "hand-written (태스크 셋 첫 판, 2026-08-27)",
+    "real_identifiers": "none — 조직·인물·시스템 식별자를 넣지 않았다"
+  },
+  "meta": {
+    "pair": "code_review_002_en",
+    "authored_in": "ko",
+    "derived_from": null,
+    "answer_line": "수정 대상:",
+    "required": [
+      "src/queue/consumer.py:214",
+      "src/queue/schema.py:19"
+    ],
+    "excluded": [
+      "src/queue/metrics.py:88"
+    ],
+    "why_required": [
+      "consumer.py:214 는 retry_after_ms 를 읽는데 schema.py:19 는 retry_after_msec 로 선언한다. 두 줄을 맞춰 봐야만 드러난다",
+      "로그의 KeyError 는 증상만 알려 줄 뿐 어느 키인지 말하지 않는다"
+    ],
+    "why_excluded": [
+      "metrics.py:88 이 읽는 metrics_window_sec 는 schema.py:24 선언과 일치한다"
+    ],
+    "compression_sensitivity_hint": "json",
+    "notes": "정답이 JSON 도구 출력의 snippet 필드에만 있다. 구조 압축이 snippet 을 버리면 풀 수 없게 되므로, 압축으로 인한 품질 손상이 드러나야 하는 케이스다. 「참조 쌍(정의–사용)」 아이템의 축과 같은 성격이지만 그 아이템의 본격 설계를 대신하지는 않는다.",
+    "language_mix": "한국어 본문 + 영어 IT 용어 혼합. 적용 대상 워크로드의 실제 입력 분포(2026-08-27 확인)에 맞춰 본문을 개정했다. 답 형식 토큰은 판정기가 물고 있어 그대로 뒀다. 분포는 `python -m src.tasks.language_mix` 로 잰다.",
+    "superseded_judge": {
+      "replaced_on": "2026-08-29",
+      "reason": "위치 판정기 v2 로 교체. 이 스펙은 답 줄의 `파일:줄번호` 정확 일치를 요구해, 결함을 맞게 짚고 줄 번호가 한두 줄 어긋난 답을 실패로 찍었다. METHODOLOGY §9.3-10/12 참조. 과거 레코드 재채점을 위해 원문 그대로 남긴다.",
+      "spec": {
+        "type": "regex_all",
+        "patterns": [
+          "(?m)^\\W{0,6}수정 대상:\\W{0,6}[^\\n]*src/queue/consumer\\.py:214",
+          "(?m)^\\W{0,6}수정 대상:\\W{0,6}[^\\n]*src/queue/schema\\.py:19",
+          "(?m)^\\W{0,6}수정 대상:\\W{0,6}(?=[^\\n]*src/queue/consumer\\.py:214)(?=[^\\n]*src/queue/schema\\.py:19)(?![^\\n]*src/queue/metrics\\.py:88)"
+        ]
+      }
+    }
+  }
+}

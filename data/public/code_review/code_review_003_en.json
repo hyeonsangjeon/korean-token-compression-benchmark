@@ -1,0 +1,85 @@
+{
+  "task_id": "code_review_003_en",
+  "family": "code_review",
+  "lang": "en",
+  "system": "You are a code reviewer. Judge only from the tool output provided. Do not speculate beyond it. Follow the requested output format exactly.",
+  "instruction": "Read the tool output together and select only the defects that actually need fixing in this change.\n\nOutput format:\n1) The first line must start with `Needs fix:` and list every location that needs fixing as `file:line`, comma-separated, **on that one line**.\n2) From the second line on, explain why each location needs fixing, with evidence.\n\nIf static analysis reported something that is not a real defect, keep it off the first line. If static analysis missed a defect, put it on the first line.",
+  "tool_outputs": [
+    {
+      "label": "static_analysis",
+      "kind": "json",
+      "content": "{\n  \"tool\": \"pystatic\",\n  \"version\": \"3.2.1\",\n  \"target\": \"cache refresh change\",\n  \"summary\": {\n    \"error\": 0,\n    \"warning\": 1,\n    \"info\": 1\n  },\n  \"findings\": [\n    {\n      \"id\": \"W3320\",\n      \"severity\": \"warning\",\n      \"file\": \"src/cache/layer.py\",\n      \"line\": 58,\n      \"rule\": \"unreachable-code\",\n      \"message\": \"this branch is unreachable\"\n    },\n    {\n      \"id\": \"I4410\",\n      \"severity\": \"info\",\n      \"file\": \"src/cache/layer.py\",\n      \"line\": 56,\n      \"rule\": \"docstring-missing\",\n      \"message\": \"public method without docstring\"\n    }\n  ]\n}"
+    },
+    {
+      "label": "test_runner",
+      "kind": "log",
+      "content": "[2026-08-26T18:02:10Z] INFO  runner: collected 41 tests\n[2026-08-26T18:02:12Z] INFO  runner: tests/test_cache_layer.py ...........\n[2026-08-26T18:02:13Z] WARN  runner: ResourceWarning: unclosed socket <socket.socket fd=19> — src/cache/layer.py:66\n[2026-08-26T18:02:13Z] WARN  runner: same warning repeated 7 times\n[2026-08-26T18:02:15Z] INFO  runner: 41 passed, 0 failed (5.2s)"
+    },
+    {
+      "label": "diff",
+      "kind": "code",
+      "content": "--- a/src/cache/layer.py\n+++ b/src/cache/layer.py\n@@ -56,6 +56,18 @@\n     def get(self, key: str) -> bytes | None:\n         entry = self._store.get(key)\n         if entry is None:\n             return self._load_and_fill(key)\n         if entry.expires_at > _now():\n             return entry.value\n+        return self._refresh(key, entry)\n+\n+    def _refresh(self, key: str, entry: Entry) -> bytes | None:\n+        \"\"\"Re-read from the backend. On failure, keep serving the old value.\"\"\"\n+        conn = self._pool.connect(timeout=2.0)\n+        try:\n+            fresh = conn.fetch(key)\n+        except BackendError:\n+            log.warning(\"backend unavailable; key=%s\", key)\n+            return entry.value\n+        self._store.put(key, fresh)\n+        return fresh.value"
+    }
+  ],
+  "judge": {
+    "type": "locations",
+    "answer_line": "Needs fix:",
+    "required": [
+      "src/cache/layer.py:66",
+      "src/cache/layer.py:71"
+    ],
+    "excluded": [
+      "src/cache/layer.py:58"
+    ],
+    "line_tolerance": 2,
+    "require_anchor_for_inexact": true
+  },
+  "reference_pairs": [
+    {
+      "name": "unclosed_socket_site",
+      "definition": "ResourceWarning: unclosed socket <socket.socket fd=19> — src/cache/layer.py:66",
+      "use": "same warning repeated 7 times",
+      "note": "반복 횟수만 적은 줄은 앞줄이 있어야 뜻이 선다. 로그 압축의 반복 줄 축약 규칙이 앞줄을 지우면 「무엇이 7회인지」가 사라진다."
+    }
+  ],
+  "source": {
+    "origin": "synthetic",
+    "license": "CC0-1.0",
+    "generated_by": "hand-written (태스크 셋 첫 판, 2026-08-27)",
+    "real_identifiers": "none — 조직·인물·시스템 식별자를 넣지 않았다"
+  },
+  "meta": {
+    "pair": "code_review_003_ko",
+    "authored_in": "ko",
+    "derived_from": "code_review_003_ko (사람 번역)",
+    "answer_line": "Needs fix:",
+    "required": [
+      "src/cache/layer.py:66",
+      "src/cache/layer.py:71"
+    ],
+    "excluded": [
+      "src/cache/layer.py:58"
+    ],
+    "why_required": [
+      "layer.py:66 — 연결을 열고 닫지 않는다. 테스트 로그의 ResourceWarning 이 줄 번호까지 찍어 준다",
+      "layer.py:71 — 이 경로는 만료가 이미 확인된 값을 그대로 돌려준다"
+    ],
+    "why_excluded": [
+      "layer.py:58 — 도달 불가 경고지만 entry 가 None 인 경우는 실제로 발생한다. 판정 가능한 오탐이다"
+    ],
+    "compression_sensitivity_hint": "log+code",
+    "notes": "정답 하나는 로그에, 하나는 diff 에 있다. 로그 정규화 압축이 ResourceWarning 의 줄 번호를 지우면 절반을 잃는다. 다만 diff 만 읽고도 연결 누수를 지적할 수는 있어 로그 의존이 절대적이지는 않다.",
+    "superseded_judge": {
+      "replaced_on": "2026-08-29",
+      "reason": "위치 판정기 v2 로 교체. 이 스펙은 답 줄의 `파일:줄번호` 정확 일치를 요구해, 결함을 맞게 짚고 줄 번호가 한두 줄 어긋난 답을 실패로 찍었다. METHODOLOGY §9.3-10/12 참조. 과거 레코드 재채점을 위해 원문 그대로 남긴다.",
+      "spec": {
+        "type": "regex_all",
+        "patterns": [
+          "(?m)^\\W{0,6}Needs fix:\\W{0,6}[^\\n]*src/cache/layer\\.py:66",
+          "(?m)^\\W{0,6}Needs fix:\\W{0,6}[^\\n]*src/cache/layer\\.py:71",
+          "(?m)^\\W{0,6}Needs fix:\\W{0,6}(?=[^\\n]*src/cache/layer\\.py:66)(?=[^\\n]*src/cache/layer\\.py:71)(?![^\\n]*src/cache/layer\\.py:58)"
+        ]
+      }
+    }
+  }
+}

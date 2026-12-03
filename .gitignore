@@ -1,0 +1,7 @@
+docs/private/
+results/raw/
+.env
+__pycache__/
+*.pyc
+.venv*/
+tools/_work/

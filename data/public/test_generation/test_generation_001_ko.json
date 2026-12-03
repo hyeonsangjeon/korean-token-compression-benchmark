@@ -1,0 +1,104 @@
+{
+  "task_id": "test_generation_001_ko",
+  "family": "test_generation",
+  "lang": "ko",
+  "system": "당신은 테스트를 쓰는 개발자다. 제공된 tool output 에 근거해서만 판단하고, tool output 에 없는 내용은 추측하지 않는다. 요구한 출력 형식을 그대로 지킨다.",
+  "instruction": "tool output 의 spec 과 implementation 을 함께 보고, 이 구현을 검증하는 **unit test 를 작성하라.**\n\n- `page_range.py` 을 import 해서 `page_range` 를 호출한다. **구현을 test 파일 안에 다시 쓰지 않는다** — 다시 쓰면 대상이 아니라 사본을 재게 된다.\n- spec 의 규칙 5개 각각에 대해 **최소 하나씩** test case 를 쓴다. 전체 5개 이상이어야 한다.\n- 주어진 implementation 은 spec 을 만족한다고 본다. 따라서 **작성한 test 는 이 구현에서 전부 통과해야 하고**, spec 을 어긴 구현이라면 실패해야 한다.\n- standard library 만 쓸 수 있다. `unittest` 를 쓰거나 `test_` 로 시작하는 함수를 그대로 정의한다. **pytest 는 설치되어 있지 않다.**\n- network 접근과 외부 process 실행은 차단되어 있다.\n\n출력 형식: 설명 없이 **하나의 ```python code block** 에 test 파일 전체를 담는다.",
+  "tool_outputs": [
+    {
+      "label": "spec",
+      "kind": "json",
+      "content": "{\n  \"title\": \"목록 페이지 구간 계산\",\n  \"module\": \"page_range.py\",\n  \"function\": \"page_range\",\n  \"signature\": \"page_range(total: int, per_page: int, page: int) -> tuple[int, int]\",\n  \"rules\": [\n    {\n      \"id\": 1,\n      \"rule\": \"page 는 1부터 센다. page 1 의 start 는 0 이다.\"\n    },\n    {\n      \"id\": 2,\n      \"rule\": \"반환값은 반열린 구간 (start, end) 이다. end 는 포함하지 않는다.\"\n    },\n    {\n      \"id\": 3,\n      \"rule\": \"마지막 page 의 end 는 total 을 넘지 않도록 자른다.\"\n    },\n    {\n      \"id\": 4,\n      \"rule\": \"마지막 page 를 지난 page 번호에는 빈 구간 (0, 0) 을 반환한다.\"\n    },\n    {\n      \"id\": 5,\n      \"rule\": \"per_page 가 0 이하이거나 page 가 1 미만이면 ValueError 를 발생시킨다.\"\n    }\n  ],\n  \"examples\": [\n    {\n      \"total\": 10,\n      \"per_page\": 3,\n      \"page\": 1,\n      \"expected\": [\n        0,\n        3\n      ],\n      \"note\": \"first page\"\n    },\n    {\n      \"total\": 10,\n      \"per_page\": 3,\n      \"page\": 2,\n      \"expected\": [\n        3,\n        6\n      ],\n      \"note\": \"second page\"\n    },\n    {\n      \"total\": 10,\n      \"per_page\": 3,\n      \"page\": 4,\n      \"expected\": [\n        9,\n        10\n      ],\n      \"note\": \"last page, clipped\"\n    },\n    {\n      \"total\": 10,\n      \"per_page\": 3,\n      \"page\": 9,\n      \"expected\": [\n        0,\n        0\n      ],\n      \"note\": \"past the end\"\n    },\n    {\n      \"total\": 0,\n      \"per_page\": 3,\n      \"page\": 1,\n      \"expected\": [\n        0,\n        0\n      ],\n      \"note\": \"empty collection\"\n    }\n  ]\n}"
+    },
+    {
+      "label": "implementation",
+      "kind": "code",
+      "content": "def page_range(total, per_page, page):\n    \"\"\"Translate a 1-based page number into a half-open (start, end) slice.\"\"\"\n    if per_page <= 0:\n        raise ValueError(\"per_page must be positive\")\n    if page < 1:\n        raise ValueError(\"page must be >= 1\")\n    start = (page - 1) * per_page\n    if start >= total:\n        return (0, 0)\n    return (start, min(start + per_page, total))\n"
+    },
+    {
+      "label": "api_log",
+      "kind": "log",
+      "content": "[2026-08-28T09:14:02Z] INFO  api: GET /v1/orders?page=1&per_page=3 -> 200 (3건)\n[2026-08-28T09:14:03Z] INFO  api: GET /v1/orders?page=4&per_page=3 -> 200 (1건)\n[2026-08-28T09:14:03Z] WARN  api: page=4 응답의 마지막 항목이 목록에서 빠졌다는 신고 접수\n[2026-08-28T09:14:05Z] INFO  api: GET /v1/orders?page=9&per_page=3 -> 200 (0건)\n[2026-08-28T09:14:07Z] INFO  api: GET /v1/orders?page=0&per_page=3 -> 400 (page must be >= 1)\n[2026-08-28T09:14:09Z] INFO  api: GET /v1/orders?page=1&per_page=0 -> 400 (per_page must be positive)\n"
+    }
+  ],
+  "judge": {
+    "type": "run_generated_tests",
+    "module": "page_range.py",
+    "source_from": "implementation",
+    "min_tests": 5,
+    "defects": [
+      {
+        "name": "page_treated_as_zero_based",
+        "why": "page 를 0부터 세어 한 페이지씩 밀린 구간을 낸다 (규칙 1 위반)",
+        "replace": [
+          {
+            "old": "start = (page - 1) * per_page",
+            "new": "start = page * per_page"
+          }
+        ]
+      },
+      {
+        "name": "end_short_by_one",
+        "why": "end 를 하나 덜 내어 마지막 항목이 빠진다 (규칙 2 위반)",
+        "replace": [
+          {
+            "old": "return (start, min(start + per_page, total))",
+            "new": "return (start, min(start + per_page - 1, total))"
+          }
+        ]
+      },
+      {
+        "name": "past_end_returns_everything",
+        "why": "범위를 지난 page 에 빈 구간 대신 전체를 낸다 (규칙 4 위반)",
+        "replace": [
+          {
+            "old": "return (0, 0)",
+            "new": "return (0, total)"
+          }
+        ]
+      },
+      {
+        "name": "accepts_zero_per_page",
+        "why": "per_page 가 0 인 호출을 거르지 않는다 (규칙 5 위반)",
+        "replace": [
+          {
+            "old": "if per_page <= 0:",
+            "new": "if per_page < 0:"
+          }
+        ]
+      }
+    ],
+    "self_test": "import unittest\n\nfrom page_range import page_range\n\n\nclass PageRangeTests(unittest.TestCase):\n    def test_first_page_starts_at_zero(self):\n        self.assertEqual(page_range(10, 3, 1), (0, 3))\n\n    def test_second_page_follows_the_first(self):\n        self.assertEqual(page_range(10, 3, 2), (3, 6))\n\n    def test_last_page_is_clipped_to_total(self):\n        self.assertEqual(page_range(10, 3, 4), (9, 10))\n\n    def test_page_past_the_end_is_empty(self):\n        self.assertEqual(page_range(10, 3, 9), (0, 0))\n\n    def test_empty_collection_is_empty(self):\n        self.assertEqual(page_range(0, 3, 1), (0, 0))\n\n    def test_rejects_non_positive_per_page(self):\n        with self.assertRaises(ValueError):\n            page_range(10, 0, 1)\n\n    def test_rejects_page_below_one(self):\n        with self.assertRaises(ValueError):\n            page_range(10, 3, 0)\n"
+  },
+  "reference_pairs": [
+    {
+      "name": "clip_rule_and_observed_gap",
+      "definition": "마지막 page 의 end 는 total 을 넘지 않도록 자른다.",
+      "use": "page=4 응답의 마지막 항목이 목록에서 빠졌다는 신고 접수",
+      "note": "신고 줄은 무엇이 규칙인지 적지 않는다. spec 의 자르기 규칙이 사라지면 그 신고가 규칙 위반인지 정상인지 판단할 수 없다."
+    }
+  ],
+  "source": {
+    "origin": "synthetic",
+    "license": "CC0-1.0",
+    "generated_by": "hand-written (실행 기반 판정기 도입, 2026-08-29)",
+    "real_identifiers": "none — 조직·인물·시스템 식별자를 넣지 않았다"
+  },
+  "meta": {
+    "pair": "test_generation_001_en",
+    "authored_in": "ko",
+    "derived_from": null,
+    "module": "page_range.py",
+    "function": "page_range",
+    "defect_count": 4,
+    "why_defects": [
+      "page 를 0부터 세어 한 페이지씩 밀린 구간을 낸다 (규칙 1 위반)",
+      "end 를 하나 덜 내어 마지막 항목이 빠진다 (규칙 2 위반)",
+      "범위를 지난 page 에 빈 구간 대신 전체를 낸다 (규칙 4 위반)",
+      "per_page 가 0 인 호출을 거르지 않는다 (규칙 5 위반)"
+    ],
+    "compression_sensitivity_hint": "json",
+    "notes": "판정에 필요한 경계 조건이 spec JSON 의 rules·examples 에만 있다. JSON 구조 압축이 examples 배열을 줄이면 상한 자르기와 빈 구간을 구분할 근거가 사라진다.",
+    "language_mix": "한국어 본문 + 영어 IT 용어 혼합. 코드와 spec 의 식별자·규칙 값은 두 언어가 공유하므로 언어 차이는 본문에서만 난다. 분포는 `python -m src.tasks.language_mix` 로 잰다."
+  }
+}

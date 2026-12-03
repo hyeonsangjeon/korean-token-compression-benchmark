@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 542" width="980" height="542" role="img" aria-labelledby="t d" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif">
+  <title id="t">그림 1 — 같은 압축 한 번을, 네 가지 단위로 잰 값</title>
+  <desc id="d">같은 압축 실행 하나를 바이트, 청구 입력 토큰, 총 청구액 상한, 관측된 통과 1건당 비용의 네 가지 기준으로 잰 값을 막대로 비교한 그림.</desc>
+  <defs>
+    <pattern id="hatch-bronze" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#9c6f3f" opacity="0.22"/><line x1="0" y1="0" x2="0" y2="7" stroke="#9c6f3f" stroke-width="3.2"/></pattern>
+    <pattern id="hatch-teal" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#4f8a8b" opacity="0.22"/><line x1="0" y1="0" x2="0" y2="7" stroke="#4f8a8b" stroke-width="3.2"/></pattern>
+    <pattern id="hatch-slate" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#6b7fa8" opacity="0.22"/><line x1="0" y1="0" x2="0" y2="7" stroke="#6b7fa8" stroke-width="3.2"/></pattern>
+    <pattern id="hatch-gray" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#767676" opacity="0.22"/><line x1="0" y1="0" x2="0" y2="7" stroke="#767676" stroke-width="3.2"/></pattern>
+  </defs>
+  <text x="40" y="46" font-size="21" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" font-weight="bold">그림 1 — 같은 압축 한 번을, 네 가지 단위로 잰 값</text>
+  <text x="40" y="74" font-size="14" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" opacity="0.9">아래로 갈수록 청구서에 가까운 값입니다.</text>
+  <line x1="52" y1="142" x2="52" y2="400" stroke="#767676" stroke-width="1.4" opacity="0.55"/>
+  <path d="M 47 396 L 52 406 L 57 396 Z" fill="#767676" opacity="0.55"/>
+  <text x="40" y="262.0" font-size="13" fill="#767676" opacity="0.9" text-anchor="middle" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" transform="rotate(-90 40 262.0)">청구서에 가까워짐</text>
+  <rect x="210" y="148" width="321.019" height="34" fill="#9c6f3f" rx="2"/>
+  <text x="194" y="174.52" font-size="25" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="end" font-weight="bold">12.6%</text>
+  <text x="102" y="172.48" font-size="20" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="middle" opacity="0.75">①</text>
+  <text x="640" y="163" font-size="15" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" font-weight="bold">압축기가 지운 바이트</text>
+  <text x="640" y="182" font-size="12.5" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" opacity="0.88">압축 도구들이 흔히 "절감률"로 보고하는 값</text>
+  <rect x="210" y="224" width="400" height="34" fill="#4f8a8b" rx="2"/>
+  <text x="194" y="250.52" font-size="25" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="end" font-weight="bold">15.7%</text>
+  <text x="102" y="248.48" font-size="20" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="middle" opacity="0.75">②</text>
+  <text x="640" y="239" font-size="15" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" font-weight="bold">실제로 줄어든 청구 입력 토큰</text>
+  <text x="640" y="258" font-size="12.5" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" opacity="0.88">①보다 크다 — 두 값은 같이 움직이지 않는다</text>
+  <rect x="210" y="300" width="135.032" height="34" fill="url(#hatch-slate)" rx="2"/>
+  <text x="194" y="326.52" font-size="25" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="end" font-weight="bold">5.3%</text>
+  <text x="102" y="324.48" font-size="20" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="middle" opacity="0.75">③</text>
+  <text x="640" y="315" font-size="15" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" font-weight="bold">총 청구액이 줄어들 수 있는 최대치</text>
+  <text x="640" y="334" font-size="12.5" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" opacity="0.88">입력이 청구액의 3분의 1뿐이라서</text>
+  <rect x="210" y="376" width="53.5032" height="34" fill="#767676" rx="2"/>
+  <text x="194" y="402.52" font-size="25" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="end" font-weight="bold">2.1%</text>
+  <text x="102" y="400.48" font-size="20" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="middle" opacity="0.75">④</text>
+  <text x="640" y="391" font-size="15" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" font-weight="bold">실제로 관측된 절감</text>
+  <text x="640" y="410" font-size="12.5" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" opacity="0.88">통과 1건당 비용 — 여기까지가 말할 수 있는 것</text>
+  <rect x="210" y="443" width="26" height="14" fill="#767676" rx="2"/>
+  <text x="244" y="454" font-size="12.5" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" opacity="0.9">채움 = 실측값</text>
+  <rect x="360" y="443" width="26" height="14" fill="url(#hatch-slate)" rx="2"/>
+  <text x="394" y="454" font-size="12.5" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" opacity="0.9">빗금 = 계산값 (실측이 아님)</text>
+  <text x="40" y="486" font-size="12" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" opacity="0.92">조건: 모델 gpt-5.4 · 토크나이저 unverified(확인 수단 없음) · 실행일 2026-08-27 ·</text>
+  <text x="40" y="503" font-size="12" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" opacity="0.92">표본 판정 대상 12개 과제 × 3회 = 36건 · 과금 방식 Pay-as-you-go · 프롬프트 캐시가 전부 꺼진 상태.</text>
+  <text x="40" y="520" font-size="12" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" opacity="0.92">④ 는 한국어 −1.7% · 영어 −2.5% 의 평균입니다. ③ 은 출력이 전혀 늘지 않았을 때의 상한입니다.</text>
+</svg>

@@ -1,0 +1,144 @@
+{
+  "task_id": "compression_sweep_001_en",
+  "family": "compression_sweep",
+  "lang": "en",
+  "system": "You are a developer who writes tests. Judge only from the provided tool output and do not guess at anything the tool output does not say. Follow the requested output format exactly.",
+  "instruction": "Read the spec and the implementation in the tool output together and **write a unit test that checks this implementation.**\n\n- Import `parse_size.py` and call `parse_size`. **Do not restate the implementation inside the test file** — a copy is not the thing under test.\n- Base the cases on the rules in the spec and on the recorded calls. Write **at least 6** test cases.\n- The given implementation is taken to satisfy the spec. So **every test you write must pass against it**, and must fail against an implementation that breaks the spec.\n- Standard library only. Use `unittest`, or define functions whose names start with `test_`. **pytest is not installed.**\n- Network access and external processes are blocked.\n\nOutput format: a single ```python code block holding the whole test file, with no commentary.",
+  "tool_outputs": [
+    {
+      "label": "spec",
+      "kind": "json",
+      "content": "{\n  \"title\": \"size string parser for ingest limits\",\n  \"module\": \"parse_size.py\",\n  \"function\": \"parse_size\",\n  \"signature\": \"parse_size(text: str) -> int\",\n  \"rules\": [\n    {\n      \"id\": 1,\n      \"rule\": \"Whitespace around the value is dropped, and whitespace between the number and the unit is allowed too.\"\n    },\n    {\n      \"id\": 2,\n      \"rule\": \"A value with no unit at all is a plain count of bytes.\"\n    },\n    {\n      \"id\": 3,\n      \"rule\": \"KB, MB and GB are powers of 1000, while KiB, MiB and GiB are powers of 1024.\"\n    },\n    {\n      \"id\": 4,\n      \"rule\": \"Unit spelling is case insensitive, so mb and MB and Mb all mean the same thing.\"\n    },\n    {\n      \"id\": 5,\n      \"rule\": \"A decimal number is allowed, and the byte count is truncated toward zero rather than rounded.\"\n    },\n    {\n      \"id\": 6,\n      \"rule\": \"A negative number is rejected with ValueError even when the unit that follows it is valid.\"\n    },\n    {\n      \"id\": 7,\n      \"rule\": \"An empty string, a value with no number, and an unknown unit are each rejected with ValueError.\"\n    },\n    {\n      \"id\": 8,\n      \"rule\": \"A result above the ceiling is rejected, but the ceiling value itself is accepted. The service log records the ceiling this deployment runs with.\"\n    }\n  ]\n}"
+    },
+    {
+      "label": "observed_calls",
+      "kind": "json",
+      "content": "{\n  \"source\": \"traffic mirror\",\n  \"captured_on\": \"2026-08-30\",\n  \"calls\": [\n    {\n      \"n\": 1,\n      \"call\": \"parse_size(\\\"5mb\\\")\",\n      \"result\": \"5000000\",\n      \"note\": \"the lower case spelling rejected in the incident log, replayed here\"\n    },\n    {\n      \"n\": 2,\n      \"call\": \"parse_size(\\\"1.5B\\\")\",\n      \"result\": \"1\",\n      \"note\": \"one and a half bytes truncates to one and never rounds up to two\"\n    },\n    {\n      \"n\": 3,\n      \"call\": \"parse_size(\\\"0\\\")\",\n      \"result\": \"0\",\n      \"note\": \"zero is a legal size and must not be confused with an empty string\"\n    },\n    {\n      \"n\": 4,\n      \"call\": \"parse_size(\\\"512\\\")\",\n      \"result\": \"512\",\n      \"note\": \"a bare number is a byte count, still common in the older config files\"\n    },\n    {\n      \"n\": 5,\n      \"call\": \"parse_size(\\\"  4096  \\\")\",\n      \"result\": \"4096\",\n      \"note\": \"leading and trailing whitespace arrives from hand edited config blocks\"\n    },\n    {\n      \"n\": 6,\n      \"call\": \"parse_size(\\\"10KB\\\")\",\n      \"result\": \"10000\",\n      \"note\": \"the decimal kilobyte spelling used by the storage capacity dashboards\"\n    },\n    {\n      \"n\": 7,\n      \"call\": \"parse_size(\\\"10KiB\\\")\",\n      \"result\": \"10240\",\n      \"note\": \"the binary kibibyte spelling used by the kernel page accounting\"\n    },\n    {\n      \"n\": 8,\n      \"call\": \"parse_size(\\\"5 MB\\\")\",\n      \"result\": \"5000000\",\n      \"note\": \"a space between the number and the unit is what the console emits\"\n    },\n    {\n      \"n\": 9,\n      \"call\": \"parse_size(\\\"2.5B\\\")\",\n      \"result\": \"2\",\n      \"note\": \"two and a half bytes truncates to two, which rounding would also give\"\n    },\n    {\n      \"n\": 10,\n      \"call\": \"parse_size(\\\"0.5KiB\\\")\",\n      \"result\": \"512\",\n      \"note\": \"half a kibibyte is a whole number of bytes so nothing is lost here\"\n    },\n    {\n      \"n\": 11,\n      \"call\": \"parse_size(\\\"1.999KB\\\")\",\n      \"result\": \"1999\",\n      \"note\": \"the fractional part is dropped rather than rounded up to two thousand\"\n    },\n    {\n      \"n\": 12,\n      \"call\": \"parse_size(\\\"1 GiB\\\")\",\n      \"result\": \"1073741824\",\n      \"note\": \"the largest single attachment the ingest path accepts today\"\n    },\n    {\n      \"n\": 13,\n      \"call\": \"parse_size(\\\"1GB\\\")\",\n      \"result\": \"1000000000\",\n      \"note\": \"the same number written in decimal units is a smaller byte count\"\n    },\n    {\n      \"n\": 14,\n      \"call\": \"parse_size(\\\"-1\\\")\",\n      \"result\": \"ValueError\",\n      \"note\": \"a negative byte count with no unit at all is still an error\"\n    },\n    {\n      \"n\": 15,\n      \"call\": \"parse_size(\\\"-2 KB\\\")\",\n      \"result\": \"ValueError\",\n      \"note\": \"a negative number with a perfectly valid unit after it is an error too\"\n    },\n    {\n      \"n\": 16,\n      \"call\": \"parse_size(\\\"\\\")\",\n      \"result\": \"ValueError\",\n      \"note\": \"the empty string reaches this function when a config key is present but blank\"\n    },\n    {\n      \"n\": 17,\n      \"call\": \"parse_size(\\\"   \\\")\",\n      \"result\": \"ValueError\",\n      \"note\": \"a value that is only whitespace looks empty after stripping\"\n    },\n    {\n      \"n\": 18,\n      \"call\": \"parse_size(\\\"KB\\\")\",\n      \"result\": \"ValueError\",\n      \"note\": \"a unit with no number in front of it cannot be turned into a size\"\n    },\n    {\n      \"n\": 19,\n      \"call\": \"parse_size(\\\"12 QB\\\")\",\n      \"result\": \"ValueError\",\n      \"note\": \"an unknown unit is rejected instead of being treated as bytes\"\n    },\n    {\n      \"n\": 20,\n      \"call\": \"parse_size(\\\"12 K B\\\")\",\n      \"result\": \"ValueError\",\n      \"note\": \"a space inside the unit itself is not one of the accepted spellings\"\n    },\n    {\n      \"n\": 21,\n      \"call\": \"parse_size(\\\"1.5 KiB\\\")\",\n      \"result\": \"1536\",\n      \"note\": \"a decimal number and a binary unit combine without any special case\"\n    },\n    {\n      \"n\": 22,\n      \"call\": \"parse_size(\\\"1023GiB\\\")\",\n      \"result\": \"1098437885952\",\n      \"note\": \"the largest value seen in production, just under the configured ceiling\"\n    },\n    {\n      \"n\": 23,\n      \"call\": \"parse_size(\\\"1024GiB\\\")\",\n      \"result\": \"1099511627776\",\n      \"note\": \"the ceiling value itself, accepted rather than turned into an error\"\n    },\n    {\n      \"n\": 24,\n      \"call\": \"parse_size(\\\"2048GiB\\\")\",\n      \"result\": \"ValueError\",\n      \"note\": \"twice the ceiling, rejected by the ceiling check rather than by the unit lookup\"\n    }\n  ]\n}"
+    },
+    {
+      "label": "service_log",
+      "kind": "log",
+      "content": "[2026-08-30T04:12:00Z] INFO  boot: ingest limits validator starting, profile default\n[2026-08-30T04:12:00Z] INFO  boot: loading the recorded call samples from the traffic mirror\n[2026-08-30T04:12:01Z] INFO  config: reading 6 size keys from the ingest limits document\n[2026-08-30T04:12:01Z] DEBUG parse_size: upload.max accepted as 25000000 bytes from the text 25MB\n[2026-08-30T04:12:01Z] DEBUG parse_size: attachment.max accepted as 10485760 bytes from the text 10MiB\n[2026-08-30T04:12:02Z] DEBUG parse_size: batch.max accepted as 1073741824 bytes from the text 1GiB\n[2026-08-30T04:12:02Z] WARN  config: the ceiling for this deployment is 1099511627776 bytes and a value equal to it is accepted\n[2026-08-30T04:12:03Z] INFO  config: 6 of 6 size keys parsed without an error\n[2026-08-30T04:12:03Z] INFO  config: 6 of 6 size keys parsed without an error\n[2026-08-30T04:12:04Z] WARN  incident: ticket 4471 was opened because a config that spelled the unit as 5mb in lower case was rejected\n[2026-08-30T04:12:04Z] WARN  incident: ticket 4482 was opened because a value written as 1.5 B was stored as 2 bytes by the old parser\n[2026-08-30T04:12:05Z] INFO  replay: replaying 24 recorded calls against the current implementation\n[2026-08-30T04:12:05Z] DEBUG replay: the lower case unit sample returned the same byte count as the mirror captured\n[2026-08-30T04:12:05Z] DEBUG replay: the fractional byte sample returned the same byte count as the mirror captured\n[2026-08-30T04:12:06Z] DEBUG replay: the boundary sample came back as a byte count instead of raising\n[2026-08-30T04:12:06Z] DEBUG replay: the sample at twice the boundary raised ValueError as the mirror captured\n[2026-08-30T04:12:07Z] DEBUG replay: the sample with a space inside the unit raised ValueError as the mirror captured\n[2026-08-30T04:12:07Z] INFO  replay: 24 of 24 recorded calls matched the captured result\n[2026-08-30T04:12:08Z] INFO  audit: the parser is called from 3 places, all of them on the config load path\n[2026-08-30T04:12:08Z] INFO  audit: no caller passes a value that was produced by another parser\n[2026-08-30T04:12:09Z] WARN  audit: two callers ignore the exception and fall back to a built in default\n[2026-08-30T04:12:09Z] INFO  coverage: the current test file covers 4 of the 8 documented rules\n[2026-08-30T04:12:10Z] WARN  coverage: no test currently exercises the ceiling boundary in either direction\n[2026-08-30T04:12:10Z] WARN  coverage: no test currently exercises a fractional byte count\n[2026-08-30T04:12:11Z] INFO  coverage: the missing cases are listed in the recorded calls document\n[2026-08-30T04:12:11Z] INFO  release: the validator blocks the rollout while any recorded call disagrees\n[2026-08-30T04:12:12Z] INFO  release: rollout gate passed for build 4d19a2 at the previous run\n[2026-08-30T04:12:12Z] INFO  release: rollout gate passed for build 4d19a2 at the previous run\n[2026-08-30T04:12:13Z] INFO  shutdown: validator finished, 0 errors and 3 warnings recorded\n[2026-08-30T04:12:13Z] INFO  shutdown: the next run reuses the same recorded call samples"
+    },
+    {
+      "label": "implementation",
+      "kind": "code",
+      "content": "MAX_BYTES = 1099511627776\n\nUNITS = {\n    \"\": 1,\n    \"B\": 1,\n    \"KB\": 1000,\n    \"MB\": 1000000,\n    \"GB\": 1000000000,\n    \"KIB\": 1024,\n    \"MIB\": 1048576,\n    \"GIB\": 1073741824,\n}\n\n\ndef parse_size(text):\n    s = text.strip()\n    if not s:\n        raise ValueError(\"empty size\")\n    i = 0\n    if s[0] in \"+-\":\n        i = 1\n    while i < len(s) and (s[i].isdigit() or s[i] == \".\"):\n        i += 1\n    number = s[:i]\n    suffix = s[i:].strip()\n    if not number.lstrip(\"+-\"):\n        raise ValueError(\"no number\")\n    value = float(number)\n    if value < 0:\n        raise ValueError(\"negative size\")\n    unit = UNITS.get(suffix.upper())\n    if unit is None:\n        raise ValueError(\"unknown unit\")\n    total = value * unit\n    if total > MAX_BYTES:\n        raise ValueError(\"above the ceiling\")\n    return int(total)\n"
+    }
+  ],
+  "judge": {
+    "type": "run_generated_tests",
+    "module": "parse_size.py",
+    "source_from": "implementation",
+    "min_tests": 6,
+    "defects": [
+      {
+        "name": "decimal_prefixes_are_binary",
+        "why": "KB, MB and GB are computed as powers of 1024 (rule 3 broken)",
+        "replace": [
+          {
+            "old": "    \"KB\": 1000,\n    \"MB\": 1000000,\n    \"GB\": 1000000000,\n",
+            "new": "    \"KB\": 1024,\n    \"MB\": 1048576,\n    \"GB\": 1073741824,\n"
+          }
+        ]
+      },
+      {
+        "name": "unit_lookup_is_case_sensitive",
+        "why": "a lower case unit is not found and is rejected (rule 4 broken)",
+        "replace": [
+          {
+            "old": "UNITS.get(suffix.upper())",
+            "new": "UNITS.get(suffix)"
+          }
+        ]
+      },
+      {
+        "name": "fractions_are_rounded",
+        "why": "a fractional byte count is rounded instead of truncated (rule 5 broken)",
+        "replace": [
+          {
+            "old": "    return int(total)",
+            "new": "    return round(total)"
+          }
+        ]
+      },
+      {
+        "name": "negative_values_slip_through",
+        "why": "the negative check is gone, so a negative byte count comes back (rule 6 broken)",
+        "replace": [
+          {
+            "old": "    if value < 0:\n        raise ValueError(\"negative size\")\n",
+            "new": ""
+          }
+        ]
+      },
+      {
+        "name": "inner_space_breaks_the_unit",
+        "why": "the unit is not stripped, so a space before it makes the lookup fail (rule 1 broken)",
+        "replace": [
+          {
+            "old": "    suffix = s[i:].strip()",
+            "new": "    suffix = s[i:]"
+          }
+        ]
+      },
+      {
+        "name": "the_ceiling_rejects_its_own_value",
+        "why": "the ceiling comparison is not strict, so the ceiling value itself is refused (rule 8 broken)",
+        "replace": [
+          {
+            "old": "    if total > MAX_BYTES:",
+            "new": "    if total >= MAX_BYTES:"
+          }
+        ]
+      }
+    ],
+    "self_test": "import unittest\n\nfrom parse_size import parse_size\n\n\nclass ParseSizeTest(unittest.TestCase):\n    def test_bare_number_is_a_byte_count(self):\n        self.assertEqual(parse_size(\"512\"), 512)\n        self.assertEqual(parse_size(\"0\"), 0)\n\n    def test_whitespace_is_stripped_everywhere(self):\n        self.assertEqual(parse_size(\"  4096  \"), 4096)\n        self.assertEqual(parse_size(\"5 MB\"), 5000000)\n\n    def test_decimal_prefixes_are_powers_of_1000(self):\n        self.assertEqual(parse_size(\"10KB\"), 10000)\n        self.assertEqual(parse_size(\"1GB\"), 1000000000)\n\n    def test_binary_prefixes_are_powers_of_1024(self):\n        self.assertEqual(parse_size(\"10KiB\"), 10240)\n\n    def test_unit_spelling_is_case_insensitive(self):\n        self.assertEqual(parse_size(\"5mb\"), 5000000)\n\n    def test_fractions_truncate_toward_zero(self):\n        self.assertEqual(parse_size(\"1.5B\"), 1)\n        self.assertEqual(parse_size(\"1.999KB\"), 1999)\n\n    def test_negative_values_are_rejected(self):\n        with self.assertRaises(ValueError):\n            parse_size(\"-2 KB\")\n\n    def test_malformed_values_are_rejected(self):\n        for bad in (\"\", \"   \", \"KB\", \"12 QB\"):\n            with self.assertRaises(ValueError):\n                parse_size(bad)\n\n    def test_the_ceiling_itself_is_accepted(self):\n        self.assertEqual(parse_size(\"1024GiB\"), 1099511627776)\n        with self.assertRaises(ValueError):\n            parse_size(\"2048GiB\")\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+  },
+  "reference_pairs": [
+    {
+      "name": "lower_case_incident_and_the_call_that_replays_it",
+      "definition": "spelled the unit as 5mb in lower case was rejected",
+      "use": "the lower case spelling rejected",
+      "note": "The call note says an earlier parser rejected this spelling but not which spelling broke. The incident line is the only place that says it."
+    },
+    {
+      "name": "truncation_rule_and_the_fractional_call",
+      "definition": "A decimal number is allowed",
+      "use": "one and a half bytes truncates to one",
+      "note": "Rule 5 sits in the middle of the rule table, so it survives truncation and disappears when rows are sampled."
+    },
+    {
+      "name": "ceiling_rule_and_the_boundary_call",
+      "definition": "A result above the ceiling is rejected",
+      "use": "the ceiling value itself, accepted",
+      "note": "The call records that the boundary value comes back as a number. Only the rule says the value above it does not."
+    }
+  ],
+  "source": {
+    "origin": "synthetic",
+    "license": "CC0-1.0",
+    "generated_by": "tools/build_sweep_fixtures.py (압축률 구간 스윕 전용, 2026-08-30)",
+    "real_identifiers": "none — 조직·인물·시스템 식별자를 넣지 않았다"
+  },
+  "meta": {
+    "pair": "compression_sweep_001_ko",
+    "authored_in": "en",
+    "derived_from": "두 언어를 같은 생성기에서 함께 찍었다 — 행 수·호출·기대값이 정의상 같다",
+    "module": "parse_size.py",
+    "function": "parse_size",
+    "defect_count": 6,
+    "why_defects": [
+      "KB, MB and GB are computed as powers of 1024 (rule 3 broken)",
+      "a lower case unit is not found and is rejected (rule 4 broken)",
+      "a fractional byte count is rounded instead of truncated (rule 5 broken)",
+      "the negative check is gone, so a negative byte count comes back (rule 6 broken)",
+      "the unit is not stripped, so a space before it makes the lookup fail (rule 1 broken)",
+      "the ceiling comparison is not strict, so the ceiling value itself is refused (rule 8 broken)"
+    ],
+    "compression_sensitivity_hint": "json+log",
+    "authored_for": "압축률 구간 스윕 (results/20260830-compression-ceiling.md §5)",
+    "compressor_existed_first": true,
+    "notes": "도구 출력이 입력을 지배하도록 만든 fixture 다. 규칙 8개 중 가운데 셋과 기록 호출 24행 중 19행이 행 표본화에서 사라지고, 사고 기록 줄은 결정적인 값을 48자 뒤에 둬서 절단에 걸린다. **구현은 어느 강도에서도 압축되지 않으므로**(code 는 압축 대상이 아니다) 이 계열이 재는 것은 「압축하면 답을 잃는다」가 아니라 「압축하면 무엇을 시험해야 하는지를 잃는다」이다. 압축기가 fixture 보다 먼저 있었다 — METHODOLOGY §9.2-8 의 낙관 편향이 품질 곡선 쪽에도 있다."
+  }
+}

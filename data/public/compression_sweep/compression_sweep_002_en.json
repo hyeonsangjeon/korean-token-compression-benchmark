@@ -1,0 +1,144 @@
+{
+  "task_id": "compression_sweep_002_en",
+  "family": "compression_sweep",
+  "lang": "en",
+  "system": "You are a developer who writes tests. Judge only from the provided tool output and do not guess at anything the tool output does not say. Follow the requested output format exactly.",
+  "instruction": "Read the spec and the implementation in the tool output together and **write a unit test that checks this implementation.**\n\n- Import `merge_windows.py` and call `merge_windows`. **Do not restate the implementation inside the test file** — a copy is not the thing under test.\n- Base the cases on the rules in the spec and on the recorded calls. Write **at least 6** test cases.\n- The given implementation is taken to satisfy the spec. So **every test you write must pass against it**, and must fail against an implementation that breaks the spec.\n- Standard library only. Use `unittest`, or define functions whose names start with `test_`. **pytest is not installed.**\n- Network access and external processes are blocked.\n\nOutput format: a single ```python code block holding the whole test file, with no commentary.",
+  "tool_outputs": [
+    {
+      "label": "spec",
+      "kind": "json",
+      "content": "{\n  \"title\": \"maintenance window merger for the scheduler\",\n  \"module\": \"merge_windows.py\",\n  \"function\": \"merge_windows\",\n  \"signature\": \"merge_windows(windows: list[list[int]]) -> list[list[int]]\",\n  \"rules\": [\n    {\n      \"id\": 1,\n      \"rule\": \"Each window is a half open range written as start and end, so the end value is not inside the window.\"\n    },\n    {\n      \"id\": 2,\n      \"rule\": \"Results come back sorted by start value no matter what order the windows arrive in.\"\n    },\n    {\n      \"id\": 3,\n      \"rule\": \"Overlapping windows merge into one, and a window that sits fully inside another disappears into it.\"\n    },\n    {\n      \"id\": 4,\n      \"rule\": \"Windows that only touch merge as well, so a window ending at 5 and a window starting at 5 become one.\"\n    },\n    {\n      \"id\": 5,\n      \"rule\": \"A window whose start equals its end has no length and is dropped rather than merged into a neighbour.\"\n    },\n    {\n      \"id\": 6,\n      \"rule\": \"A window whose end is before its start is rejected with ValueError rather than quietly turned around.\"\n    },\n    {\n      \"id\": 7,\n      \"rule\": \"The list handed in is never modified, and an empty list gives an empty list back.\"\n    },\n    {\n      \"id\": 8,\n      \"rule\": \"Every window in the result is a list of exactly two bounds, not a tuple.\"\n    }\n  ]\n}"
+    },
+    {
+      "label": "observed_calls",
+      "kind": "json",
+      "content": "{\n  \"source\": \"traffic mirror\",\n  \"captured_on\": \"2026-08-30\",\n  \"calls\": [\n    {\n      \"n\": 1,\n      \"call\": \"merge_windows([[0, 5], [5, 5], [5, 9]])\",\n      \"result\": \"[[0, 9]]\",\n      \"note\": \"a cancelled window between two touching ones must not join them by itself\"\n    },\n    {\n      \"n\": 2,\n      \"call\": \"merge_windows([[0, 5], [5, 9]])\",\n      \"result\": \"[[0, 9]]\",\n      \"note\": \"two shifts that hand over at the same minute count as one window\"\n    },\n    {\n      \"n\": 3,\n      \"call\": \"merge_windows([[0, 5]])\",\n      \"result\": \"[[0, 5]]\",\n      \"note\": \"a single window comes back unchanged apart from being wrapped in a list\"\n    },\n    {\n      \"n\": 4,\n      \"call\": \"merge_windows([])\",\n      \"result\": \"[]\",\n      \"note\": \"an empty schedule is the normal state outside a maintenance season\"\n    },\n    {\n      \"n\": 5,\n      \"call\": \"merge_windows([[20, 25], [0, 5]])\",\n      \"result\": \"[[0, 5], [20, 25]]\",\n      \"note\": \"the scheduler stores windows in the order operators entered them\"\n    },\n    {\n      \"n\": 6,\n      \"call\": \"merge_windows([[0, 10], [5, 12]])\",\n      \"result\": \"[[0, 12]]\",\n      \"note\": \"two overlapping windows recorded by two different operators\"\n    },\n    {\n      \"n\": 7,\n      \"call\": \"merge_windows([[0, 10], [2, 5]])\",\n      \"result\": \"[[0, 10]]\",\n      \"note\": \"a short window fully inside a long one must not shorten the result\"\n    },\n    {\n      \"n\": 8,\n      \"call\": \"merge_windows([[0, 5], [6, 9]])\",\n      \"result\": \"[[0, 5], [6, 9]]\",\n      \"note\": \"a one minute gap between windows keeps them apart\"\n    },\n    {\n      \"n\": 9,\n      \"call\": \"merge_windows([[3, 3], [0, 2]])\",\n      \"result\": \"[[0, 2]]\",\n      \"note\": \"a window that was cancelled leaves a zero length entry behind\"\n    },\n    {\n      \"n\": 10,\n      \"call\": \"merge_windows([[3, 3]])\",\n      \"result\": \"[]\",\n      \"note\": \"a schedule made only of cancelled windows collapses to nothing\"\n    },\n    {\n      \"n\": 11,\n      \"call\": \"merge_windows([[9, 4]])\",\n      \"result\": \"ValueError\",\n      \"note\": \"an operator who typed the bounds the wrong way round gets an error\"\n    },\n    {\n      \"n\": 12,\n      \"call\": \"merge_windows([[0, 5], [9, 4]])\",\n      \"result\": \"ValueError\",\n      \"note\": \"one bad window rejects the whole call rather than being skipped\"\n    },\n    {\n      \"n\": 13,\n      \"call\": \"merge_windows([[0, 5], [1, 3], [2, 8]])\",\n      \"result\": \"[[0, 8]]\",\n      \"note\": \"three windows that all overlap collapse into a single span\"\n    },\n    {\n      \"n\": 14,\n      \"call\": \"merge_windows([[0, 100], [10, 20], [30, 40]])\",\n      \"result\": \"[[0, 100]]\",\n      \"note\": \"a long window swallows every shorter window inside it\"\n    },\n    {\n      \"n\": 15,\n      \"call\": \"merge_windows([[0, 1], [1, 2], [2, 3], [3, 4]])\",\n      \"result\": \"[[0, 4]]\",\n      \"note\": \"a chain of touching windows becomes one span from end to end\"\n    },\n    {\n      \"n\": 16,\n      \"call\": \"merge_windows([[-5, -1], [-1, 3]])\",\n      \"result\": \"[[-5, 3]]\",\n      \"note\": \"negative bounds are ordinary numbers and touch the same way\"\n    },\n    {\n      \"n\": 17,\n      \"call\": \"merge_windows([[0, 5], [0, 5]])\",\n      \"result\": \"[[0, 5]]\",\n      \"note\": \"the same window entered twice merges back into one\"\n    },\n    {\n      \"n\": 18,\n      \"call\": \"merge_windows([[0, 5], [0, 9]])\",\n      \"result\": \"[[0, 9]]\",\n      \"note\": \"two windows that start together keep the longer end\"\n    },\n    {\n      \"n\": 19,\n      \"call\": \"merge_windows([[0, 9], [0, 5]])\",\n      \"result\": \"[[0, 9]]\",\n      \"note\": \"the same pair in the other order gives the same answer\"\n    },\n    {\n      \"n\": 20,\n      \"call\": \"merge_windows([[4, 4], [4, 4]])\",\n      \"result\": \"[]\",\n      \"note\": \"two cancelled windows at the same minute leave nothing behind\"\n    },\n    {\n      \"n\": 21,\n      \"call\": \"merge_windows([[0, 2], [4, 6], [8, 10]])\",\n      \"result\": \"[[0, 2], [4, 6], [8, 10]]\",\n      \"note\": \"a fully separated schedule is returned as is, only sorted\"\n    },\n    {\n      \"n\": 22,\n      \"call\": \"merge_windows([[8, 10], [4, 6], [0, 2]])\",\n      \"result\": \"[[0, 2], [4, 6], [8, 10]]\",\n      \"note\": \"the same separated schedule entered backwards sorts the same way\"\n    },\n    {\n      \"n\": 23,\n      \"call\": \"merge_windows([[10, 12], [0, 2], [5, 7]])\",\n      \"result\": \"[[0, 2], [5, 7], [10, 12]]\",\n      \"note\": \"the caller reads this same list again once the merge returns, so it must come back untouched\"\n    },\n    {\n      \"n\": 24,\n      \"call\": \"merge_windows([[0, 1000000], [999999, 1000001]])\",\n      \"result\": \"[[0, 1000001]]\",\n      \"note\": \"a one unit overlap at a large offset still merges\"\n    }\n  ]\n}"
+    },
+    {
+      "label": "service_log",
+      "kind": "log",
+      "content": "[2026-08-30T04:12:00Z] INFO  boot: maintenance scheduler starting, window merge enabled\n[2026-08-30T04:12:00Z] INFO  boot: loading the recorded merge calls from the scheduler audit trail\n[2026-08-30T04:12:01Z] INFO  merge: 24 recorded calls loaded for replay against the current implementation\n[2026-08-30T04:12:01Z] DEBUG merge: the nightly schedule collapsed from 7 windows to 3 windows\n[2026-08-30T04:12:01Z] DEBUG merge: the weekend schedule collapsed from 4 windows to 1 window\n[2026-08-30T04:12:02Z] WARN  merge: a pair of shifts handing over at the same minute is merged into one window rather than kept apart\n[2026-08-30T04:12:02Z] INFO  merge: 3 of 24 recorded calls contain a cancelled window\n[2026-08-30T04:12:03Z] WARN  incident: ticket 5120 was opened because a cancelled window kept two neighbours joined after the merge\n[2026-08-30T04:12:03Z] WARN  incident: ticket 5133 was opened because a window inside another one shortened the merged span\n[2026-08-30T04:12:04Z] INFO  audit: the scheduler keeps the operator entry order in its own storage\n[2026-08-30T04:12:04Z] WARN  audit: one caller reuses the list it passed in and reads it again after the merge\n[2026-08-30T04:12:05Z] INFO  audit: that caller would see a different schedule if the list were sorted in place\n[2026-08-30T04:12:05Z] DEBUG replay: the out of order sample returned the windows sorted by start value\n[2026-08-30T04:12:05Z] DEBUG replay: the hand over sample returned a single window from two touching ones\n[2026-08-30T04:12:06Z] DEBUG replay: the one minute gap sample kept the two windows apart\n[2026-08-30T04:12:06Z] DEBUG replay: the backwards bounds sample raised ValueError as the audit trail captured\n[2026-08-30T04:12:07Z] DEBUG replay: the long window sample swallowed both inner windows into the outer one\n[2026-08-30T04:12:07Z] INFO  replay: 24 of 24 recorded calls matched the captured result\n[2026-08-30T04:12:08Z] INFO  coverage: the current test file covers 4 of the 8 documented rules\n[2026-08-30T04:12:08Z] WARN  coverage: no test currently exercises a window that touches its neighbour\n[2026-08-30T04:12:09Z] WARN  coverage: no test currently exercises a zero length window\n[2026-08-30T04:12:09Z] WARN  coverage: no test currently checks that the given list survives the call unchanged\n[2026-08-30T04:12:10Z] INFO  coverage: the missing cases are listed in the recorded calls document\n[2026-08-30T04:12:10Z] INFO  release: the scheduler blocks a rollout while any recorded call disagrees\n[2026-08-30T04:12:11Z] INFO  release: rollout gate passed for build 7c02f1 at the previous run\n[2026-08-30T04:12:11Z] INFO  release: rollout gate passed for build 7c02f1 at the previous run\n[2026-08-30T04:12:12Z] INFO  audit: the merge runs once per schedule change and never on the request path\n[2026-08-30T04:12:12Z] INFO  audit: no caller depends on the result being a tuple rather than a list\n[2026-08-30T04:12:13Z] INFO  shutdown: scheduler finished, 0 errors and 5 warnings recorded\n[2026-08-30T04:12:13Z] INFO  shutdown: the next run reuses the same recorded merge calls"
+    },
+    {
+      "label": "implementation",
+      "kind": "code",
+      "content": "def merge_windows(windows):\n    items = []\n    for w in windows:\n        start, end = w\n        if end < start:\n            raise ValueError(\"end is before start\")\n        if end == start:\n            continue\n        items.append([start, end])\n    items.sort()\n    merged = []\n    for start, end in items:\n        if merged and start <= merged[-1][1]:\n            if end > merged[-1][1]:\n                merged[-1][1] = end\n            continue\n        merged.append([start, end])\n    return merged\n"
+    }
+  ],
+  "judge": {
+    "type": "run_generated_tests",
+    "module": "merge_windows.py",
+    "source_from": "implementation",
+    "min_tests": 6,
+    "defects": [
+      {
+        "name": "touching_windows_stay_apart",
+        "why": "windows that only touch are left as two (rule 4 broken)",
+        "replace": [
+          {
+            "old": "if merged and start <= merged[-1][1]:",
+            "new": "if merged and start < merged[-1][1]:"
+          }
+        ]
+      },
+      {
+        "name": "zero_length_windows_survive",
+        "why": "a window with no length is kept and can join its neighbours (rule 5 broken)",
+        "replace": [
+          {
+            "old": "        if end == start:\n            continue\n",
+            "new": ""
+          }
+        ]
+      },
+      {
+        "name": "entry_order_is_kept",
+        "why": "the windows are never sorted, so a later start can come first (rule 2 broken)",
+        "replace": [
+          {
+            "old": "    items.sort()\n",
+            "new": ""
+          }
+        ]
+      },
+      {
+        "name": "a_backwards_window_is_turned_around",
+        "why": "a window whose end precedes its start is silently swapped (rule 6 broken)",
+        "replace": [
+          {
+            "old": "            raise ValueError(\"end is before start\")",
+            "new": "            start, end = end, start"
+          }
+        ]
+      },
+      {
+        "name": "a_contained_window_shortens_the_span",
+        "why": "the merged end is overwritten by a shorter one (rule 3 broken)",
+        "replace": [
+          {
+            "old": "            if end > merged[-1][1]:\n                merged[-1][1] = end\n",
+            "new": "            merged[-1][1] = end\n"
+          }
+        ]
+      },
+      {
+        "name": "the_given_list_is_sorted_in_place",
+        "why": "the caller's list is sorted instead of the local copy (rule 7 broken)",
+        "replace": [
+          {
+            "old": "    items.sort()\n",
+            "new": "    windows.sort()\n"
+          }
+        ]
+      }
+    ],
+    "self_test": "import unittest\n\nfrom merge_windows import merge_windows\n\n\nclass MergeWindowsTest(unittest.TestCase):\n    def test_results_come_back_sorted(self):\n        self.assertEqual(merge_windows([[20, 25], [0, 5]]), [[0, 5], [20, 25]])\n\n    def test_overlapping_windows_merge(self):\n        self.assertEqual(merge_windows([[0, 10], [5, 12]]), [[0, 12]])\n\n    def test_a_contained_window_does_not_shrink_the_result(self):\n        self.assertEqual(merge_windows([[0, 10], [2, 5]]), [[0, 10]])\n\n    def test_touching_windows_merge(self):\n        self.assertEqual(merge_windows([[0, 5], [5, 9]]), [[0, 9]])\n\n    def test_zero_length_windows_are_dropped(self):\n        self.assertEqual(merge_windows([[3, 3], [0, 2]]), [[0, 2]])\n\n    def test_a_backwards_window_is_rejected(self):\n        with self.assertRaises(ValueError):\n            merge_windows([[9, 4]])\n\n    def test_the_given_list_is_not_modified(self):\n        given = [[20, 25], [0, 5]]\n        merge_windows(given)\n        self.assertEqual(given, [[20, 25], [0, 5]])\n\n    def test_an_empty_list_gives_an_empty_list(self):\n        self.assertEqual(merge_windows([]), [])\n\n    def test_every_window_in_the_result_is_a_list(self):\n        self.assertIsInstance(merge_windows([[0, 5]])[0], list)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+  },
+  "reference_pairs": [
+    {
+      "name": "cancelled_window_incident_and_the_call_that_replays_it",
+      "definition": "a cancelled window kept two neighbours joined after the merge",
+      "use": "a cancelled window between two touching ones",
+      "note": "The recorded call states the requirement, the incident line states what went wrong when it was missed."
+    },
+    {
+      "name": "touching_rule_and_the_shift_handover_call",
+      "definition": "Windows that only touch merge as well",
+      "use": "two shifts that hand over at the same minute",
+      "note": "Rule 4 sits in the middle of the rule table, so it survives truncation and disappears when rows are sampled."
+    },
+    {
+      "name": "aliasing_rule_and_the_call_that_needs_it",
+      "definition": "The list handed in is never modified",
+      "use": "the caller reads this same list again",
+      "note": "The call note says this caller looks at its own list afterwards. Only the rule says the function is obliged to leave it alone."
+    }
+  ],
+  "source": {
+    "origin": "synthetic",
+    "license": "CC0-1.0",
+    "generated_by": "tools/build_sweep_fixtures.py (압축률 구간 스윕 전용, 2026-08-30)",
+    "real_identifiers": "none — 조직·인물·시스템 식별자를 넣지 않았다"
+  },
+  "meta": {
+    "pair": "compression_sweep_002_ko",
+    "authored_in": "en",
+    "derived_from": "두 언어를 같은 생성기에서 함께 찍었다 — 행 수·호출·기대값이 정의상 같다",
+    "module": "merge_windows.py",
+    "function": "merge_windows",
+    "defect_count": 6,
+    "why_defects": [
+      "windows that only touch are left as two (rule 4 broken)",
+      "a window with no length is kept and can join its neighbours (rule 5 broken)",
+      "the windows are never sorted, so a later start can come first (rule 2 broken)",
+      "a window whose end precedes its start is silently swapped (rule 6 broken)",
+      "the merged end is overwritten by a shorter one (rule 3 broken)",
+      "the caller's list is sorted instead of the local copy (rule 7 broken)"
+    ],
+    "compression_sensitivity_hint": "json+log",
+    "authored_for": "압축률 구간 스윕 (results/20260830-compression-ceiling.md §5)",
+    "compressor_existed_first": true,
+    "notes": "도구 출력이 입력을 지배하도록 만든 fixture 다. 규칙 8개 중 가운데 셋과 기록 호출 24행 중 19행이 행 표본화에서 사라지고, 사고 기록 줄은 결정적인 값을 48자 뒤에 둬서 절단에 걸린다. **구현은 어느 강도에서도 압축되지 않으므로**(code 는 압축 대상이 아니다) 이 계열이 재는 것은 「압축하면 답을 잃는다」가 아니라 「압축하면 무엇을 시험해야 하는지를 잃는다」이다. 압축기가 fixture 보다 먼저 있었다 — METHODOLOGY §9.2-8 의 낙관 편향이 품질 곡선 쪽에도 있다."
+  }
+}

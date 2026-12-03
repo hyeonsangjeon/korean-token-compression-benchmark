@@ -1,0 +1,298 @@
+# korean-token-compression-benchmark 실행 설정
+#
+# 규칙:
+#   - 엔드포인트/모델/토크나이저/단가는 전부 여기에. 코드 하드코딩 금지.
+#   - 비밀값은 ${ENV_VAR} 로만 참조한다. 이 파일에 키를 직접 쓰지 않는다.
+#   - **엔드포인트 주소도 이 파일에 쓰지 않는다.** 환경변수로만 받는다.
+#     복사할 값의 형태는 .env.sample 을 본다.
+#   - 타깃 모델 미정 상태이므로 provider/model은 언제든 교체 가능해야 한다.
+
+run:
+  # 결과 JSONL 출력 위치. 원시 응답 전문은 raw_dir(gitignore)로 간다.
+  results_dir: results
+  raw_dir: results/raw
+  # 태스크 × 옵션 × 언어 당 반복 횟수.
+  # 3인 이유: 타깃 배포가 temperature 고정값(1)만 받아 응답이 결정론적이지 않다.
+  # 반복 없이 1회만 재면 품질 pass/fail 이 표본 1개가 된다.
+  repeats: 3
+  # 실패한 호출 재시도 (지수 백오프)
+  max_retries: 2
+  timeout_s: 180
+  # 실행 조건. 레코드에 그대로 실려 결과의 비교 단위를 가른다.
+  #
+  # harness — 태스크를 모델에 보낸 클라이언트 경로. `none` 은 OpenAI 호환 엔드포인트
+  #   직접 호출이다. 이 값을 남기는 이유는, 일부 에이전트 클라이언트가 도구 출력을
+  #   이미 크게 줄여서 보내기 때문에 게이트웨이 계층 압축의 추가 효과가 하네스 종류에
+  #   따라 달라지기 때문이다. 하네스를 안 적은 압축 절감률은 비교가 안 된다.
+  harness: none
+  # billing_mode — `paygo`(종량제) | `ptu`(예약 처리량 단위).
+  #   예약 처리량에서는 압축의 가치가 비용 절감이 아니라 같은 용량 안의 처리량으로
+  #   나타난다. 1차 실측은 전부 종량제다.
+  billing_mode: paygo
+
+providers:
+  # OpenAI 호환 chat completions 엔드포인트면 무엇이든 여기에 추가한다.
+  # base_url 은 /chat/completions 를 붙이기 직전까지의 경로.
+  mock:
+    type: mock            # 네트워크 없이 하네스 배선을 검증하는 오프라인 프로바이더
+    base_url: null
+    api_key: null
+
+  # 아래 셋은 전부 Azure AI Foundry 리소스다 (Azure OpenAI 포함).
+  # 인증은 API 키가 아니라 Microsoft Entra ID 액세스 토큰을 쓴다.
+  # BENCH_API_KEY 라는 이름은 하네스 공용 슬롯 이름일 뿐이고, 실제로 들어가는 값은
+  # `az account get-access-token --resource https://cognitiveservices.azure.com` 의
+  # accessToken 이다. scripts/run-benchmark.sh 가 실행 직전에 발급해서 넣는다.
+  azure_primary:
+    type: openai_compat
+    base_url: ${BENCH_PRIMARY_BASE_URL}
+    api_key: ${BENCH_API_KEY:-}
+    extra_headers: {}
+
+  azure_cheap:
+    type: openai_compat
+    # 이 리소스 하나에 저비용 대조 모델(gpt-5.4-mini)과 대상 모델(gpt-5.4)이 함께
+    # 배포돼 있다. 키 이름은 .env 의 BENCH_CHEAP_BASE_URL 과 맞춘 것이고,
+    # 모델의 등급을 뜻하지 않는다.
+    base_url: ${BENCH_CHEAP_BASE_URL}
+    api_key: ${BENCH_API_KEY:-}
+    extra_headers: {}
+
+  azure_open_weight:
+    type: openai_compat
+    base_url: ${BENCH_OPEN_WEIGHT_BASE_URL}
+    api_key: ${BENCH_API_KEY:-}
+    extra_headers: {}
+
+models:
+  # role 은 옵션이 참조하는 논리 이름이다. 물리 모델명은 name 에만 둔다.
+  #
+  # tokenizer.label 은 기록용이다. 지금 셋 다 `unverified` 인데, 이건 게으름이
+  # 아니라 규칙이다 — tiktoken 0.13.0 에 이 모델들의 매핑이 없고 공개 문서에서
+  # 토크나이저 이름을 확인하지 못했다. 확인 못 한 값을 그럴듯하게 적으면
+  # "모델/토크나이저를 명시한다"는 규칙이 형식만 남는다. 확인되면 교체한다.
+  #
+  # 단가 출처: Azure Retail Prices API (공개, 인증 없음), 조회일 2026-08-27,
+  #   https://prices.azure.com/api/retail/prices  serviceName eq 'Foundry Models'
+  # 통화 USD, per 1M tokens.
+
+  primary:
+    provider: ${BENCH_PRIMARY_PROVIDER:-azure_primary}
+    name: ${BENCH_PRIMARY_DEPLOYMENT:-gpt-5-6-sol}
+    tokenizer:
+      label: unverified              # 응답이 보고한 모델: gpt-5.6-sol-2026-07-09
+      local_estimator: none          # none | tiktoken:<enc> | hf:<repo>
+    generation:
+      # 이 배포는 temperature 를 기본값(1) 외의 값으로 주면 400 을 돌려준다.
+      #   "Unsupported value: 'temperature' does not support 0.0 with this model."
+      # 그래서 아예 보내지 않는다. 결정론이 깨지는 만큼 run.repeats 로 보완한다.
+      temperature: null
+      # 같은 이유로 max_tokens 대신 max_completion_tokens 를 받는다.
+      #   "Unsupported parameter: 'max_tokens' is not supported with this model."
+      max_tokens_field: max_completion_tokens
+    pricing:                         # 메터: `5.6 sol ShortCo * Std Gl 1M Tokens`
+      input_per_1m: 5.0
+      output_per_1m: 30.0
+      cached_input_per_1m: 0.5
+      # 캐시 쓰기 단가가 실제로 존재한다 — 기본 입력가의 정확히 1.25배.
+      # (긴 컨텍스트 구간은 입력 10.0 / 캐시쓰기 12.5 로 배율이 같다.)
+      # 주의: Azure 단가 페이지에 "Cache write charges are not active yet,
+      #       so they will not appear on your bill at this time" 라는 문구가
+      #       있고 과금 개시를 2026-08-21 이후로 적고 있다. 오늘(8/27) 기준
+      #       실제 청구 여부는 확인하지 못했다 — 추정하지 않는다. 즉 est_cost_usd 는
+      #       **공시 단가대로 청구된다고 보고 계산한 상한**이다.
+      cache_write_per_1m: 6.25
+
+  # 대상 모델. 2026-08-27 에 GPT-5.4 계열로 확정됐다.
+  # 문서 기준은 5.4, 구두로는 5.3 이었고 아직 불일치가 남아 있다 — 확정되면 교체한다.
+  # 배포는 저비용 대조군과 같은 리소스에 있어서 provider 를 공유한다.
+  target:
+    provider: ${BENCH_TARGET_PROVIDER:-azure_cheap}
+    name: ${BENCH_TARGET_DEPLOYMENT:-gpt-5.4}
+    tokenizer:
+      label: unverified              # 8/28 실행에서 응답이 보고하는 모델명으로 대체
+      local_estimator: none
+    generation:
+      max_tokens_field: max_completion_tokens
+    pricing:                         # 메터: `5.4 {inp,opt,cd inp} Gl 1M Tokens`
+      input_per_1m: 2.5
+      output_per_1m: 15.0
+      cached_input_per_1m: 0.25
+      # 캐시 쓰기 메터가 존재하지 않는다. Retail Prices API 전수 조회에서 `Cd Wr`
+      # 메터는 GPT-5.6 계열(sol / terra / luna)에만 있다 (2026-08-27 조회).
+      # → 할증 없음(기본 입력가). 추정치를 만들지 않는다.
+      cache_write_per_1m: null
+
+  cheap:
+    provider: ${BENCH_CHEAP_PROVIDER:-azure_cheap}
+    name: ${BENCH_CHEAP_DEPLOYMENT:-gpt-5.4-mini}
+    tokenizer:
+      label: unverified              # 응답이 보고한 모델: gpt-5.4-mini-2026-03-17
+      local_estimator: none
+    generation:
+      max_tokens_field: max_completion_tokens
+    pricing:                         # 메터: `5.4 mini {Inp,Opt,cd Inp} Gl 1M Tokens`
+      input_per_1m: 0.75
+      output_per_1m: 4.5
+      cached_input_per_1m: 0.075
+      # 캐시 쓰기 메터가 존재하지 않는다. Azure 문서: "Models before the GPT-5.6
+      # family don't charge extra to write to the cache." → 할증 없음(기본 입력가).
+      cache_write_per_1m: null
+
+  open_weight:
+    # 스트레치. 압축 효과가 모델 계열을 넘어 재현되는지 보기 위한 오픈 웨이트 대조군이다.
+    # 어느 옵션(A~D)에도 아직 연결하지 않았다 — 연결은 1차 결과를 보고 정한다.
+    provider: ${BENCH_OPEN_WEIGHT_PROVIDER:-azure_open_weight}
+    name: ${BENCH_OPEN_WEIGHT_DEPLOYMENT:-llama-4-maverick}
+    tokenizer:
+      label: unverified              # 응답이 보고한 모델: Llama-4-Maverick-17B-128E-Instruct-FP8
+      local_estimator: none
+    pricing:                         # 메터: `Llama 4 Maverick 17B {Inp,Outp} glbl Tokens`
+      input_per_1m: 0.25
+      output_per_1m: 1.0
+      # 캐시 읽기/쓰기 메터가 둘 다 없고 응답 usage 에도 캐시 필드가 없다.
+      # 값을 만들지 않는다 — 결과에는 not_reported 로 남는다.
+      cached_input_per_1m: null
+      cache_write_per_1m: null
+
+options:
+  # A/B/C/D 각각이 어떤 모델과 어떤 압축기를 쓰는지. 여기가 실험 설계의 단일 진실.
+  #
+  # 한 옵션이 모델 여러 개를 쓸 때는 `models:` 목록을 쓴다. 그러면 모델당 레코드가
+  # 따로 남고, 집계도 모델을 셀 경계로 잡는다 — 다른 모델의 수치가 한 칸에서
+  # 평균되지 않는다.
+  A:
+    label: baseline
+    # 무압축 기준선은 대상 모델 2종에서 잰다. 한쪽은 기존 라인업(gpt-5-6-sol),
+    # 다른 쪽은 새로 확정된 대상 모델(gpt-5.4)이다. 두 모델의 한국어
+    # 토큰 구조가 같다는 보장이 없어서, 언어별 수치를 모델 하나로 대표시키지 않는다.
+    models: [primary, target]
+    compressor: passthrough
+  B:
+    label: tool-output compression
+    # 압축 전/후 비교의 기준 모델은 대상 모델이다. 짝이 되는 무압축 레코드는
+    # 위 A 의 target 쪽이고, 같은 태스크·같은 언어·같은 모델끼리만 짝지어진다.
+    model: target
+    # 규칙 기반 구조 압축기 level 2 (JSON 객체 배열 → 표, 로그 날짜 머리 올림).
+    # 1차는 이 한 지점만 잰다. 여섯 강도를 훑는 축은 아래 `B_level1`~`B_level6` 이고
+    # 2차의 압축률 구간 스윕에서 쓴다.
+    compressor: structural
+  C:
+    label: cheap model control
+    model: cheap
+    compressor: passthrough
+  D:
+    label: B+C combined
+    model: cheap
+    compressor: passthrough        # 2차. 1차 결과 이후 설계
+
+  # ------------------------------------------------- 압축률 구간 스윕 (2차)
+  #
+  # 위 B 는 압축 강도 2단계 한 지점이고 1차 발표 수치가 거기서 나왔다. 아래 여섯은
+  # **같은 압축기의 강도를 1단계에서 6단계까지 훑는 축**이다. 모델과 판정기는 B 와
+  # 같고 강도만 바뀐다 — 그래야 통과율과 비용의 변화를 강도 탓으로 돌릴 수 있다.
+  #
+  # 강도 정의는 src/compressors/structural.py 머리글에 있다. 짧게:
+  #   1단계 공백 정규화 / 2단계 객체 배열을 표로, 연속 중복 줄 축약 /
+  #   3단계 상수 열 올리기와 빈 값 제거 / **4단계부터 손실이다** —
+  #   4단계 긴 문자열 절단 / 5단계 행·줄 표본화 / 6단계 값 전부 제거.
+  #
+  # `B_level2` 는 위 `B` 와 같은 압축기다(둘 다 2단계). 축을 여섯 칸으로 고르게
+  # 두려고 따로 적었고, 레코드에 남는 압축기 이름도 `structural_l2` 로 같다.
+  # **B 의 발표 수치를 이것으로 갈아 끼우지 않는다** — 태스크 계열이 다르고,
+  # B 는 대상 모델 한 종만 돈다.
+  #
+  # 무압축 분모는 새로 만들지 않고 위 `A` 를 쓴다. 집계기가 A 를 기준선으로 못
+  # 박아 두었다(src/report/aggregate.py).
+  #
+  # **모델 2종을 도는 이유.** 손익분기는 모델마다 다르다 — 논문 식 (6) 의
+  # α(캐시 쓰기 단가 ÷ 기본 입력 단가)가 배포마다 다르기 때문이다.
+  #   gpt-5-6-sol  α=6.25/5.0=1.25, β=0.5/5.0=0.10  → 손익분기 4.42배
+  #   gpt-5.4      캐시 쓰기 메터 없음 α=1.00, β=0.25/2.5=0.10 → 손익분기 5.03배
+  # 한 종만 돌면 나머지 한 손익분기는 산술로만 남는다. 그리고 **캐시 쓰기 토큰을
+  # 보고하는 배포가 gpt-5-6-sol 뿐이다** — gpt-5.4 는 캐시 읽기만 보고하고 쓰기는
+  # 필드 자체가 없어 not_reported 다. 캐시 쓰기 축은 이쪽에서만 관측된다.
+  #
+  # 액세스 토큰 수명이 한 시간이라 실행은 `--model` 로 배포를 나눠 돌린다.
+  B_level1:
+    label: tool-output compression, strength 1 of 6
+    models: [primary, target]
+    compressor: structural_l1
+  B_level2:
+    label: tool-output compression, strength 2 of 6
+    models: [primary, target]
+    compressor: structural_l2
+  B_level3:
+    label: tool-output compression, strength 3 of 6
+    models: [primary, target]
+    compressor: structural_l3
+  B_level4:
+    label: tool-output compression, strength 4 of 6 (lossy)
+    models: [primary, target]
+    compressor: structural_l4
+  B_level5:
+    label: tool-output compression, strength 5 of 6 (lossy)
+    models: [primary, target]
+    compressor: structural_l5
+  B_level6:
+    label: tool-output compression, strength 6 of 6 (lossy)
+    models: [primary, target]
+    compressor: structural_l6
+
+  # ------------------------------------------ 전보체(Caveman) 입력·출력 프로토콜 축
+  #
+  # 입력 측(도구 출력 전보체 압축)과 출력 측(시스템 프롬프트 간결 응답 프로토콜)을
+  # 서로 직교하는 옵션으로 분리한다. 출력 측 옵션은 시스템 프롬프트를 변경하므로
+  # 레코드의 protocol_system_delta_bytes 에 추가 바이트(캐시 접두사 변경)를 남긴다.
+  E_caveman_input_lite:
+    label: caveman input compression (lite)
+    model: target
+    compressor: caveman_lite
+    prompt_protocol: standard
+  E_caveman_input_full:
+    label: caveman input compression (full)
+    model: target
+    compressor: caveman_full
+    prompt_protocol: standard
+  E_caveman_input_ultra:
+    label: caveman input compression (ultra, lossy)
+    model: target
+    compressor: caveman_ultra
+    prompt_protocol: standard
+  E_caveman_output_lite:
+    label: caveman output protocol (lite)
+    model: target
+    compressor: passthrough
+    prompt_protocol: caveman_output_lite
+  E_caveman_output_full:
+    label: caveman output protocol (full)
+    model: target
+    compressor: passthrough
+    prompt_protocol: caveman_output_full
+  E_caveman_output_ultra:
+    label: caveman output protocol (ultra)
+    model: target
+    compressor: passthrough
+    prompt_protocol: caveman_output_ultra
+  E_caveman_hybrid:
+    label: structural L2 input + caveman output protocol (lite)
+    model: target
+    compressor: structural_l2
+    prompt_protocol: caveman_output_lite
+
+tasks:
+  fixtures_dir: data/public
+  languages: [ko, en]
+  # 판정기가 없는 태스크는 로드 단계에서 제외된다 (CLAUDE.md 절대 규칙).
+  require_judge: true
+
+generation:
+  # 모든 모델의 기본값. 모델별 generation 블록이 키 단위로 덮어쓴다.
+  # null 로 두면 요청에서 그 필드를 아예 빼고 보낸다 ("0을 보냄"과 다르다).
+  temperature: 0.0
+  # 4096 인 이유: 타깃 배포는 추론 토큰을 출력 토큰으로 함께 청구하고, 1024 로 두면
+  # 추론만으로 상한을 다 써서 본문이 빈 채 finish_reason=length 로 끝난다.
+  # 그 상태의 통과율 0%는 품질이 아니라 설정 결과다 (2026-08-27 스모크에서 확인).
+  max_tokens: 4096
+  max_tokens_field: max_tokens
+  seed: 20260824

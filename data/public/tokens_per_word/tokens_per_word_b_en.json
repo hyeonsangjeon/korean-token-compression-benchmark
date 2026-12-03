@@ -1,0 +1,35 @@
+{
+  "task_id": "tokens_per_word_b_en",
+  "family": "tokens_per_word",
+  "lang": "en",
+  "system": "Read the text and answer as instructed.",
+  "instruction": "Summarize the text above in one sentence.",
+  "tool_outputs": [
+    {
+      "label": "document",
+      "kind": "text",
+      "content": "In the `batch-runner` execution log, `ETIMEDOUT` shows up repeatedly during the `stage=extract` section. At first we assumed the external store was slow, but other jobs in the same window finished normally. So we re-read `fetch_chunk()` at `src/pipeline/extract.py:212` and confirmed that the `retry_after_ms` setting it uses was arriving in seconds rather than milliseconds. The configuration schema spells it `retry_after_msec`, while the code reads `retry_after_ms`. Because the keys differ, the default of 500 was used as is, so we were re-sending a request every 0.5 seconds and filling the other side's connection limit ourselves.\n\nThere are two ways to fix it: align the key the code reads with the schema, or rename the schema field to match the code. We chose the former. The schema name has already spread into the configuration files of other services, so renaming it would mean deploying those too. Instead, we added a check at the point where configuration is read: an unknown key now fails immediately rather than falling through to a default. That silent fallback to a default is what hid this problem for three weeks.\n\nThe lesson in one line: a typo in a configuration key produces no exception, which is why it is found last. Had it raised a `KeyError`, we would have fixed it on day one."
+    }
+  ],
+  "judge": {
+    "type": "always_pass"
+  },
+  "source": {
+    "origin": "synthetic",
+    "license": "CC0-1.0",
+    "generated_by": "hand-written (태스크 셋 첫 판, 2026-08-27)",
+    "real_identifiers": "none — 조직·인물·시스템 식별자를 넣지 않았다"
+  },
+  "meta": {
+    "pair": "tokens_per_word_b_ko",
+    "purpose": "토큰 계측 전용, 품질 집계 제외",
+    "judge_rationale": "always_pass 를 의도적으로 쓴다. 이 쌍은 같은 내용을 한국어와 영어로 각각 넣었을 때 billable input token 이 얼마나 차이 나는지만 재기 위한 것이고, 응답의 품질은 측정 대상이 아니다. 리포트의 통과율 집계에서 제외된다.",
+    "register": "산문 + 식별자·경로·오류 코드 혼합 — 개발자 도메인에 더 가깝다",
+    "authored_in": "ko",
+    "derived_from": "tokens_per_word_b_ko (사람 번역)",
+    "payload_chars": 1305,
+    "payload_whitespace_words": 215,
+    "word_count_note": "한국어는 공백 기준 어절 수다. 영어 단어 수와 단위가 다르므로 두 언어의 어절/단어 수를 직접 비교하지 않는다 — 같은 내용을 옮겼다는 사실이 대응의 근거다.",
+    "system_instruction_note": "system 과 instruction 을 최대한 짧고 같은 구조로 두어, 총 입력 토큰이 document 구간에 지배되도록 했다."
+  }
+}

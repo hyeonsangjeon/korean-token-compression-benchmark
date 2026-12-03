@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 615" width="960" height="615" role="img" aria-labelledby="t d" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif">
+  <title id="t">그림 4 — 통과 1건당 비용</title>
+  <desc id="d">무압축·압축·저비용 모델 세 옵션의 통과 1건당 비용을 한국어와 영어로 나눠 비교한 막대그래프. 통과율을 함께 적었고, 저비용 모델의 통과율 차이를 능력 차이로 읽으면 안 되는 이유를 함께 표시했다.</desc>
+  <defs>
+    <pattern id="hatch-bronze" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#9c6f3f" opacity="0.22"/><line x1="0" y1="0" x2="0" y2="7" stroke="#9c6f3f" stroke-width="3.2"/></pattern>
+    <pattern id="hatch-teal" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#4f8a8b" opacity="0.22"/><line x1="0" y1="0" x2="0" y2="7" stroke="#4f8a8b" stroke-width="3.2"/></pattern>
+    <pattern id="hatch-slate" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#6b7fa8" opacity="0.22"/><line x1="0" y1="0" x2="0" y2="7" stroke="#6b7fa8" stroke-width="3.2"/></pattern>
+    <pattern id="hatch-gray" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#767676" opacity="0.22"/><line x1="0" y1="0" x2="0" y2="7" stroke="#767676" stroke-width="3.2"/></pattern>
+  </defs>
+  <text x="40" y="46" font-size="21" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" font-weight="bold">그림 4 — 통과 1건당 비용</text>
+  <text x="40" y="74" font-size="14" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" opacity="0.9">품질 기준을 통과한 결과 하나를 얻는 데 든 돈입니다. 낮을수록 좋습니다.</text>
+  <text x="40" y="96" font-size="12.5" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" opacity="0.85">디버깅 계열 과제 3개 × 3회 = 셀당 9건. 통과율은 막대 아래에 함께 적었습니다.</text>
+  <line x1="130" y1="372" x2="890" y2="372" stroke="#767676" stroke-width="1" opacity="0.16"/>
+  <text x="118" y="376" font-size="11.5" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="end" opacity="0.85">$0.0000</text>
+  <line x1="130" y1="336" x2="890" y2="336" stroke="#767676" stroke-width="1" opacity="0.16"/>
+  <text x="118" y="340" font-size="11.5" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="end" opacity="0.85">$0.0010</text>
+  <line x1="130" y1="300" x2="890" y2="300" stroke="#767676" stroke-width="1" opacity="0.16"/>
+  <text x="118" y="304" font-size="11.5" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="end" opacity="0.85">$0.0020</text>
+  <line x1="130" y1="264" x2="890" y2="264" stroke="#767676" stroke-width="1" opacity="0.16"/>
+  <text x="118" y="268" font-size="11.5" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="end" opacity="0.85">$0.0030</text>
+  <line x1="130" y1="228" x2="890" y2="228" stroke="#767676" stroke-width="1" opacity="0.16"/>
+  <text x="118" y="232" font-size="11.5" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="end" opacity="0.85">$0.0040</text>
+  <line x1="130" y1="192" x2="890" y2="192" stroke="#767676" stroke-width="1" opacity="0.16"/>
+  <text x="118" y="196" font-size="11.5" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="end" opacity="0.85">$0.0050</text>
+  <line x1="130" y1="156" x2="890" y2="156" stroke="#767676" stroke-width="1" opacity="0.16"/>
+  <text x="118" y="160" font-size="11.5" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="end" opacity="0.85">$0.0060</text>
+  <line x1="130" y1="120" x2="890" y2="120" stroke="#767676" stroke-width="1" opacity="0.16"/>
+  <text x="118" y="124" font-size="11.5" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="end" opacity="0.85">$0.0070</text>
+  <line x1="130" y1="108" x2="130" y2="372" stroke="#767676" stroke-width="1.2" opacity="0.5"/>
+  <line x1="130" y1="372" x2="890" y2="372" stroke="#767676" stroke-width="1.2" opacity="0.5"/>
+  <text x="54" y="246" font-size="13" fill="#767676" opacity="0.9" text-anchor="middle" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" transform="rotate(-90 54 246)">통과 1건당 비용</text>
+  <rect x="660" y="92" width="26" height="14" fill="url(#hatch-bronze)" rx="2"/>
+  <text x="694" y="104" font-size="12" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" opacity="0.9">빗금 = 다른 모델로 돌린 결과</text>
+  <text x="293" y="466" font-size="15.5" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="middle" font-weight="bold">한국어</text>
+  <rect x="176" y="151.284" width="66" height="220.716" fill="#6b7fa8" rx="2"/>
+  <text x="209" y="127.284" font-size="12.5" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="middle" font-weight="bold">$0.006131</text>
+  <text x="209" y="394" font-size="14" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="middle" font-weight="bold">A</text>
+  <text x="209" y="412" font-size="11.5" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="middle" opacity="0.88">무압축</text>
+  <text x="209" y="434" font-size="12.5" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="middle" opacity="0.95">통과 9/9</text>
+  <rect x="268" y="155.028" width="66" height="216.972" fill="#4f8a8b" rx="2"/>
+  <text x="301" y="131.028" font-size="12.5" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="middle" font-weight="bold">$0.006027</text>
+  <text x="301" y="147.028" font-size="12" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="middle" opacity="0.88">-1.7%</text>
+  <text x="301" y="394" font-size="14" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="middle" font-weight="bold">B</text>
+  <text x="301" y="412" font-size="11.5" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="middle" opacity="0.88">압축</text>
+  <text x="301" y="434" font-size="12.5" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="middle" opacity="0.95">통과 9/9</text>
+  <rect x="360" y="308.64" width="66" height="63.36" fill="url(#hatch-bronze)" rx="2"/>
+  <text x="393" y="284.64" font-size="12.5" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="middle" font-weight="bold">$0.001760</text>
+  <text x="393" y="300.64" font-size="12" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="middle" opacity="0.88">-71.3%</text>
+  <text x="393" y="394" font-size="14" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="middle" font-weight="bold">C</text>
+  <text x="393" y="412" font-size="11.5" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="middle" opacity="0.88">저비용 모델</text>
+  <text x="393" y="434" font-size="12.5" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="middle" opacity="0.95">통과 8/9</text>
+  <text x="667" y="466" font-size="15.5" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="middle" font-weight="bold">영어</text>
+  <rect x="550" y="174.612" width="66" height="197.388" fill="#6b7fa8" rx="2"/>
+  <text x="583" y="150.612" font-size="12.5" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="middle" font-weight="bold">$0.005483</text>
+  <text x="583" y="394" font-size="14" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="middle" font-weight="bold">A</text>
+  <text x="583" y="412" font-size="11.5" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="middle" opacity="0.88">무압축</text>
+  <text x="583" y="434" font-size="12.5" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="middle" opacity="0.95">통과 9/9</text>
+  <rect x="642" y="179.508" width="66" height="192.492" fill="#4f8a8b" rx="2"/>
+  <text x="675" y="155.508" font-size="12.5" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="middle" font-weight="bold">$0.005347</text>
+  <text x="675" y="171.508" font-size="12" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="middle" opacity="0.88">-2.5%</text>
+  <text x="675" y="394" font-size="14" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="middle" font-weight="bold">B</text>
+  <text x="675" y="412" font-size="11.5" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="middle" opacity="0.88">압축</text>
+  <text x="675" y="434" font-size="12.5" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="middle" opacity="0.95">통과 9/9</text>
+  <rect x="734" y="307.056" width="66" height="64.944" fill="url(#hatch-bronze)" rx="2"/>
+  <text x="767" y="283.056" font-size="12.5" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="middle" font-weight="bold">$0.001804</text>
+  <text x="767" y="299.056" font-size="12" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="middle" opacity="0.88">-67.1%</text>
+  <text x="767" y="394" font-size="14" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="middle" font-weight="bold">C</text>
+  <text x="767" y="412" font-size="11.5" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="middle" opacity="0.88">저비용 모델</text>
+  <text x="767" y="434" font-size="12.5" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="middle" opacity="0.95">통과 6/9</text>
+  <line x1="130" y1="486" x2="890" y2="486" stroke="#767676" stroke-width="1" opacity="0.3"/>
+  <text x="130" y="506" font-size="13.5" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" font-weight="bold">이 그림의 통과율을 모델 능력 차이로 읽으면 안 됩니다.</text>
+  <text x="130" y="526" font-size="12.5" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" opacity="0.92">저비용 모델이 놓친 4건을 전수 확인한 결과 3건은 결함을 맞게 짚고 줄 번호만 어긋난 것이고, 실제 오답은 1건이었습니다.</text>
+  <text x="130" y="544" font-size="12.5" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" opacity="0.92">판정 기준을 고치기 전까지 모델이 다른 옵션 사이의 통과율은 인용하지 않습니다.</text>
+  <text x="40" y="576" font-size="12" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" opacity="0.92">조건: 모델 gpt-5.4 (A·B) · gpt-5.4-mini (C) · 토크나이저 unverified · 실행일 2026-08-27 ·</text>
+  <text x="40" y="593" font-size="12" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" opacity="0.92">표본 디버깅 과제 3개 × 3회 = 셀당 9건 · 과금 방식 Pay-as-you-go · 프롬프트 캐시 전부 꺼진 상태.</text>
+</svg>

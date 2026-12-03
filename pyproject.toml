@@ -1,0 +1,25 @@
+[project]
+name = "korean-token-compression-benchmark"
+version = "0.1.0"
+description = "Billable-token benchmark for Korean and English prompt and tool-output compression with prompt-cache economics and deterministic code graders"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+tokenizer = ["tiktoken>=0.7"]
+dev = ["pytest>=8.0", "tiktoken>=0.7"]
+llmlingua = ["llmlingua>=0.2"]
+
+[tool.setuptools.packages.find]
+include = ["src*"]
+
+[tool.uv]
+managed = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

@@ -1,0 +1,108 @@
+{
+  "task_id": "test_generation_003_ko",
+  "family": "test_generation",
+  "lang": "ko",
+  "system": "당신은 테스트를 쓰는 개발자다. 제공된 tool output 에 근거해서만 판단하고, tool output 에 없는 내용은 추측하지 않는다. 요구한 출력 형식을 그대로 지킨다.",
+  "instruction": "tool output 의 spec 과 implementation 을 함께 보고, 이 구현을 검증하는 **unit test 를 작성하라.**\n\n- `parse_log_line.py` 을 import 해서 `parse_log_line` 를 호출한다. **구현을 test 파일 안에 다시 쓰지 않는다** — 다시 쓰면 대상이 아니라 사본을 재게 된다.\n- spec 의 규칙 5개 각각에 대해 **최소 하나씩** test case 를 쓴다. 전체 5개 이상이어야 한다.\n- 주어진 implementation 은 spec 을 만족한다고 본다. 따라서 **작성한 test 는 이 구현에서 전부 통과해야 하고**, spec 을 어긴 구현이라면 실패해야 한다.\n- standard library 만 쓸 수 있다. `unittest` 를 쓰거나 `test_` 로 시작하는 함수를 그대로 정의한다. **pytest 는 설치되어 있지 않다.**\n- network 접근과 외부 process 실행은 차단되어 있다.\n\n출력 형식: 설명 없이 **하나의 ```python code block** 에 test 파일 전체를 담는다.",
+  "tool_outputs": [
+    {
+      "label": "spec",
+      "kind": "json",
+      "content": "{\n  \"title\": \"로그 한 줄 파싱\",\n  \"module\": \"parse_log_line.py\",\n  \"function\": \"parse_log_line\",\n  \"signature\": \"parse_log_line(line: str) -> dict\",\n  \"rules\": [\n    {\n      \"id\": 1,\n      \"rule\": \"머리는 공백으로 나뉜 세 칸 — timestamp, level, component 순서다.\"\n    },\n    {\n      \"id\": 2,\n      \"rule\": \"level 은 반환하기 전에 대문자로 바꾼다.\"\n    },\n    {\n      \"id\": 3,\n      \"rule\": \"message 는 **처음 나오는** `\\\": \\\"` 뒤 전부다. message 안의 콜론은 그대로 남는다.\"\n    },\n    {\n      \"id\": 4,\n      \"rule\": \"`\\\": \\\"` 가 없는 줄에는 ValueError 를 발생시킨다.\"\n    },\n    {\n      \"id\": 5,\n      \"rule\": \"반환값은 timestamp · level · component · message 네 키를 가진 dict 다.\"\n    }\n  ],\n  \"examples\": [\n    {\n      \"line\": \"2026-08-28T14:02:11Z info retry: attempt 1/6 failed\",\n      \"timestamp\": \"2026-08-28T14:02:11Z\",\n      \"level\": \"INFO\",\n      \"component\": \"retry\",\n      \"message\": \"attempt 1/6 failed\",\n      \"note\": \"lower-case level is normalised\"\n    },\n    {\n      \"line\": \"2026-08-28T14:02:23Z ERROR retry: giving up: budget exhausted\",\n      \"timestamp\": \"2026-08-28T14:02:23Z\",\n      \"level\": \"ERROR\",\n      \"component\": \"retry\",\n      \"message\": \"giving up: budget exhausted\",\n      \"note\": \"the message keeps its own colon\"\n    },\n    {\n      \"line\": \"2026-08-28T14:03:01Z warn api: slow response\",\n      \"timestamp\": \"2026-08-28T14:03:01Z\",\n      \"level\": \"WARN\",\n      \"component\": \"api\",\n      \"message\": \"slow response\",\n      \"note\": \"plain line\"\n    }\n  ]\n}"
+    },
+    {
+      "label": "implementation",
+      "kind": "code",
+      "content": "def parse_log_line(line):\n    \"\"\"Split `<timestamp> <level> <component>: <message>` into a dict.\"\"\"\n    head, sep, message = line.partition(\": \")\n    if not sep:\n        raise ValueError(\"missing message separator\")\n    parts = head.split(\" \")\n    if len(parts) != 3:\n        raise ValueError(\"malformed header\")\n    timestamp, level, component = parts\n    return {\n        \"timestamp\": timestamp,\n        \"level\": level.upper(),\n        \"component\": component,\n        \"message\": message,\n    }\n"
+    },
+    {
+      "label": "sample_log",
+      "kind": "log",
+      "content": "2026-08-28T14:02:11Z info retry: attempt 1/6 failed\n2026-08-28T14:02:11Z info retry: attempt 2/6 failed\n2026-08-28T14:02:12Z info retry: attempt 3/6 failed\n2026-08-28T14:02:13Z info retry: attempt 4/6 failed\n2026-08-28T14:02:14Z info retry: attempt 5/6 failed\n2026-08-28T14:02:18Z warn retry: attempt 6/6 failed\n2026-08-28T14:02:23Z ERROR retry: giving up: budget exhausted\n"
+    }
+  ],
+  "judge": {
+    "type": "run_generated_tests",
+    "module": "parse_log_line.py",
+    "source_from": "implementation",
+    "min_tests": 5,
+    "defects": [
+      {
+        "name": "fields_in_wrong_order",
+        "why": "timestamp 와 component 를 서로 바꿔 담는다 (규칙 1 위반)",
+        "replace": [
+          {
+            "old": "\"timestamp\": timestamp,",
+            "new": "\"timestamp\": component,"
+          },
+          {
+            "old": "\"component\": component,",
+            "new": "\"component\": timestamp,"
+          }
+        ]
+      },
+      {
+        "name": "level_not_upper_cased",
+        "why": "level 을 받은 그대로 둔다 (규칙 2 위반)",
+        "replace": [
+          {
+            "old": "\"level\": level.upper(),",
+            "new": "\"level\": level,"
+          }
+        ]
+      },
+      {
+        "name": "splits_on_last_colon",
+        "why": "마지막 콜론에서 나눠 message 안에 콜론이 있으면 머리가 깨진다 (규칙 3 위반)",
+        "replace": [
+          {
+            "old": "head, sep, message = line.partition(\": \")",
+            "new": "head, sep, message = line.rpartition(\": \")"
+          }
+        ]
+      },
+      {
+        "name": "missing_separator_returns_none",
+        "why": "구분자가 없는 줄에 ValueError 대신 None 을 낸다 (규칙 4 위반)",
+        "replace": [
+          {
+            "old": "        raise ValueError(\"missing message separator\")",
+            "new": "        return None"
+          }
+        ]
+      }
+    ],
+    "self_test": "import unittest\n\nfrom parse_log_line import parse_log_line\n\n\nclass ParseLogLineTests(unittest.TestCase):\n    def test_fields_keep_their_order(self):\n        parsed = parse_log_line(\"2026-08-28T14:03:01Z warn api: slow response\")\n        self.assertEqual(parsed, {\n            \"timestamp\": \"2026-08-28T14:03:01Z\",\n            \"level\": \"WARN\",\n            \"component\": \"api\",\n            \"message\": \"slow response\",\n        })\n\n    def test_level_is_upper_cased(self):\n        parsed = parse_log_line(\"2026-08-28T14:02:11Z info retry: attempt 1/6 failed\")\n        self.assertEqual(parsed[\"level\"], \"INFO\")\n\n    def test_message_keeps_its_own_colon(self):\n        parsed = parse_log_line(\"2026-08-28T14:02:23Z ERROR retry: giving up: budget exhausted\")\n        self.assertEqual(parsed[\"component\"], \"retry\")\n        self.assertEqual(parsed[\"message\"], \"giving up: budget exhausted\")\n\n    def test_line_without_separator_raises(self):\n        with self.assertRaises(ValueError):\n            parse_log_line(\"2026-08-28T14:02:23Z ERROR retry no separator here\")\n\n    def test_returns_the_four_keys(self):\n        parsed = parse_log_line(\"2026-08-28T14:03:01Z warn api: slow response\")\n        self.assertEqual(sorted(parsed), [\"component\", \"level\", \"message\", \"timestamp\"])\n"
+  },
+  "reference_pairs": [
+    {
+      "name": "inner_colon_rule_and_sample",
+      "definition": "message 는 **처음 나오는** `\": \"` 뒤 전부다. message 안의 콜론은 그대로 남는다.",
+      "use": "2026-08-28T14:02:23Z ERROR retry: giving up: budget exhausted",
+      "note": "콜론이 두 번 나오는 줄은 sample_log 에 한 줄뿐이다. 그 줄이 사라지면 첫 콜론에서 나눈다는 규칙을 시험할 입력이 없어진다."
+    }
+  ],
+  "source": {
+    "origin": "synthetic",
+    "license": "CC0-1.0",
+    "generated_by": "hand-written (실행 기반 판정기 도입, 2026-08-29)",
+    "real_identifiers": "none — 조직·인물·시스템 식별자를 넣지 않았다"
+  },
+  "meta": {
+    "pair": "test_generation_003_en",
+    "authored_in": "ko",
+    "derived_from": null,
+    "module": "parse_log_line.py",
+    "function": "parse_log_line",
+    "defect_count": 4,
+    "why_defects": [
+      "timestamp 와 component 를 서로 바꿔 담는다 (규칙 1 위반)",
+      "level 을 받은 그대로 둔다 (규칙 2 위반)",
+      "마지막 콜론에서 나눠 message 안에 콜론이 있으면 머리가 깨진다 (규칙 3 위반)",
+      "구분자가 없는 줄에 ValueError 대신 None 을 낸다 (규칙 4 위반)"
+    ],
+    "compression_sensitivity_hint": "log+json",
+    "notes": "콜론이 두 번 나오는 줄이 sample_log 에 한 줄뿐이다. 로그 압축이 그 줄을 지우면 규칙 3 을 시험할 입력이 사라진다.",
+    "language_mix": "한국어 본문 + 영어 IT 용어 혼합. 코드와 spec 의 식별자·규칙 값은 두 언어가 공유하므로 언어 차이는 본문에서만 난다. 분포는 `python -m src.tasks.language_mix` 로 잰다."
+  }
+}

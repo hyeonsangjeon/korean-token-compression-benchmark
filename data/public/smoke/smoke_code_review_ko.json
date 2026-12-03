@@ -1,0 +1,31 @@
+{
+  "task_id": "smoke_code_review_ko",
+  "family": "smoke",
+  "lang": "ko",
+  "system": "당신은 코드 리뷰어다. 제공된 정적 분석 도구 출력과 diff를 근거로 결함을 지적하라. 근거 없는 추측은 하지 않는다.",
+  "instruction": "위 린터 출력에서 실제로 고쳐야 하는 항목을 골라, `파일:라인` 형식으로 지적하고 이유를 한 문단으로 설명하라.",
+  "tool_outputs": [
+    {
+      "label": "linter",
+      "kind": "json",
+      "content": "{\n  \"tool\": \"example-linter\",\n  \"version\": \"0.0.0\",\n  \"summary\": {\"errors\": 2, \"warnings\": 3, \"info\": 5},\n  \"findings\": [\n    {\"id\": \"E1001\", \"severity\": \"error\", \"file\": \"src/auth.py\", \"line\": 42, \"rule\": \"unvalidated-input\", \"message\": \"요청 파라미터가 검증 없이 쿼리에 들어간다\", \"snippet\": \"query = f\\\"SELECT * FROM users WHERE id={user_id}\\\"\"},\n    {\"id\": \"E1002\", \"severity\": \"error\", \"file\": \"src/auth.py\", \"line\": 77, \"rule\": \"bare-except\", \"message\": \"예외를 삼키고 있다\", \"snippet\": \"except: pass\"},\n    {\"id\": \"W2001\", \"severity\": \"warning\", \"file\": \"src/util.py\", \"line\": 12, \"rule\": \"unused-import\", \"message\": \"사용하지 않는 import\", \"snippet\": \"import json\"},\n    {\"id\": \"W2002\", \"severity\": \"warning\", \"file\": \"src/util.py\", \"line\": 30, \"rule\": \"line-too-long\", \"message\": \"122자\", \"snippet\": \"...\"},\n    {\"id\": \"W2003\", \"severity\": \"warning\", \"file\": \"tests/test_util.py\", \"line\": 8, \"rule\": \"assert-constant\", \"message\": \"상수 단언\", \"snippet\": \"assert True\"}\n  ]\n}"
+    },
+    {
+      "label": "test_runner",
+      "kind": "log",
+      "content": "[2026-08-24T09:00:00Z] INFO  runner: 수집된 테스트 24개\n[2026-08-24T09:00:01Z] INFO  runner: tests/test_auth.py ........\n[2026-08-24T09:00:02Z] INFO  runner: tests/test_util.py ......\n[2026-08-24T09:00:03Z] WARN  runner: tests/test_util.py::test_noop 상수 단언 감지\n[2026-08-24T09:00:04Z] INFO  runner: 24 passed, 0 failed (4.1s)"
+    }
+  ],
+  "judge": {
+    "type": "always_pass"
+  },
+  "source": {
+    "origin": "synthetic",
+    "license": "CC0-1.0",
+    "generated_by": "hand-written smoke fixture"
+  },
+  "meta": {
+    "purpose": "하네스 배선 검증 전용. 벤치마크 태스크가 아니다.",
+    "pair": "smoke_code_review_en"
+  }
+}

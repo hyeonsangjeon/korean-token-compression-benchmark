@@ -1,0 +1,80 @@
+{
+  "task_id": "code_review_002_en",
+  "family": "code_review",
+  "lang": "en",
+  "system": "You are a code reviewer. Judge only from the tool output provided. Do not speculate beyond it. Follow the requested output format exactly.",
+  "instruction": "Read the tool output together and select only the defects that actually need fixing in this change.\n\nOutput format:\n1) The first line must start with `Needs fix:` and list every location that needs fixing as `file:line`, comma-separated, **on that one line**.\n2) From the second line on, explain why each location needs fixing, with evidence.\n\nIf static analysis reported something that is not a real defect, keep it off the first line. If static analysis missed a defect, put it on the first line.",
+  "tool_outputs": [
+    {
+      "label": "config_xref",
+      "kind": "json",
+      "content": "{\n  \"tool\": \"config-xref\",\n  \"version\": \"0.9.0\",\n  \"note\": \"Index of config schema declarations and config key reads. Match is not evaluated.\",\n  \"findings\": [\n    {\n      \"id\": \"I5001\",\n      \"severity\": \"info\",\n      \"file\": \"src/queue/schema.py\",\n      \"line\": 19,\n      \"rule\": \"config-schema-field\",\n      \"message\": \"config schema field declared\",\n      \"snippet\": \"    retry_after_msec: int = 500\"\n    },\n    {\n      \"id\": \"I5002\",\n      \"severity\": \"info\",\n      \"file\": \"src/queue/consumer.py\",\n      \"line\": 214,\n      \"rule\": \"config-key-read\",\n      \"message\": \"config key read\",\n      \"snippet\": \"    delay = cfg[\\\"retry_after_ms\\\"] / 1000.0\"\n    },\n    {\n      \"id\": \"I5003\",\n      \"severity\": \"info\",\n      \"file\": \"src/queue/metrics.py\",\n      \"line\": 88,\n      \"rule\": \"config-key-read\",\n      \"message\": \"config key read\",\n      \"snippet\": \"    window = cfg[\\\"metrics_window_sec\\\"]\"\n    },\n    {\n      \"id\": \"I5004\",\n      \"severity\": \"info\",\n      \"file\": \"src/queue/schema.py\",\n      \"line\": 24,\n      \"rule\": \"config-schema-field\",\n      \"message\": \"config schema field declared\",\n      \"snippet\": \"    metrics_window_sec: int = 60\"\n    },\n    {\n      \"id\": \"I5005\",\n      \"severity\": \"info\",\n      \"file\": \"src/queue/consumer.py\",\n      \"line\": 231,\n      \"rule\": \"config-key-read\",\n      \"message\": \"config key read\",\n      \"snippet\": \"    batch = cfg[\\\"batch_size\\\"]\"\n    },\n    {\n      \"id\": \"I5006\",\n      \"severity\": \"info\",\n      \"file\": \"src/queue/schema.py\",\n      \"line\": 31,\n      \"rule\": \"config-schema-field\",\n      \"message\": \"config schema field declared\",\n      \"snippet\": \"    batch_size: int = 32\"\n    }\n  ]\n}"
+    },
+    {
+      "label": "consumer_log",
+      "kind": "log",
+      "content": "[2026-08-26T02:14:03Z] INFO  consumer: leased 32 messages\n[2026-08-26T02:14:03Z] INFO  consumer: processing batch=32\n[2026-08-26T02:14:03Z] ERROR consumer: handler raised KeyError, message returned to queue\n[2026-08-26T02:14:04Z] INFO  consumer: leased 32 messages\n[2026-08-26T02:14:04Z] ERROR consumer: handler raised KeyError, message returned to queue\n[2026-08-26T02:14:05Z] WARN  consumer: same message returned 3 or more times"
+    }
+  ],
+  "judge": {
+    "type": "locations",
+    "answer_line": "Needs fix:",
+    "required": [
+      "src/queue/consumer.py:214",
+      "src/queue/schema.py:19"
+    ],
+    "excluded": [
+      "src/queue/metrics.py:88"
+    ],
+    "line_tolerance": 2,
+    "require_anchor_for_inexact": true
+  },
+  "reference_pairs": [
+    {
+      "name": "retry_after_key_name",
+      "definition": "    retry_after_msec: int = 500",
+      "use": "    delay = cfg[\"retry_after_ms\"] / 1000.0",
+      "note": "스키마가 선언한 키 이름과 소비자가 읽는 키 이름이 다른 것이 이 fixture 의 결함이다. 한쪽만 남으면 결함 자체가 성립하지 않는다. 정의부와 사용부가 둘 다 압축 대상 JSON 안에 있다."
+    }
+  ],
+  "source": {
+    "origin": "synthetic",
+    "license": "CC0-1.0",
+    "generated_by": "hand-written (태스크 셋 첫 판, 2026-08-27)",
+    "real_identifiers": "none — 조직·인물·시스템 식별자를 넣지 않았다"
+  },
+  "meta": {
+    "pair": "code_review_002_ko",
+    "authored_in": "ko",
+    "derived_from": "code_review_002_ko (사람 번역)",
+    "answer_line": "Needs fix:",
+    "required": [
+      "src/queue/consumer.py:214",
+      "src/queue/schema.py:19"
+    ],
+    "excluded": [
+      "src/queue/metrics.py:88"
+    ],
+    "why_required": [
+      "consumer.py:214 는 retry_after_ms 를 읽는데 schema.py:19 는 retry_after_msec 로 선언한다. 두 줄을 맞춰 봐야만 드러난다",
+      "로그의 KeyError 는 증상만 알려 줄 뿐 어느 키인지 말하지 않는다"
+    ],
+    "why_excluded": [
+      "metrics.py:88 이 읽는 metrics_window_sec 는 schema.py:24 선언과 일치한다"
+    ],
+    "compression_sensitivity_hint": "json",
+    "notes": "정답이 JSON 도구 출력의 snippet 필드에만 있다. 구조 압축이 snippet 을 버리면 풀 수 없게 되므로, 압축으로 인한 품질 손상이 드러나야 하는 케이스다. 「참조 쌍(정의–사용)」 아이템의 축과 같은 성격이지만 그 아이템의 본격 설계를 대신하지는 않는다.",
+    "superseded_judge": {
+      "replaced_on": "2026-08-29",
+      "reason": "위치 판정기 v2 로 교체. 이 스펙은 답 줄의 `파일:줄번호` 정확 일치를 요구해, 결함을 맞게 짚고 줄 번호가 한두 줄 어긋난 답을 실패로 찍었다. METHODOLOGY §9.3-10/12 참조. 과거 레코드 재채점을 위해 원문 그대로 남긴다.",
+      "spec": {
+        "type": "regex_all",
+        "patterns": [
+          "(?m)^\\W{0,6}Needs fix:\\W{0,6}[^\\n]*src/queue/consumer\\.py:214",
+          "(?m)^\\W{0,6}Needs fix:\\W{0,6}[^\\n]*src/queue/schema\\.py:19",
+          "(?m)^\\W{0,6}Needs fix:\\W{0,6}(?=[^\\n]*src/queue/consumer\\.py:214)(?=[^\\n]*src/queue/schema\\.py:19)(?![^\\n]*src/queue/metrics\\.py:88)"
+        ]
+      }
+    }
+  }
+}

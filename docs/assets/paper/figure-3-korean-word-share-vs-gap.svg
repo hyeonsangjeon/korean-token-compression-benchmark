@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 624" width="960" height="624" role="img" aria-labelledby="t d" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif">
+  <title id="t">그림 3 — 한글 어절 비중이 달라지면 괴리도 달라진다</title>
+  <desc id="d">한글 어절 비중이 37~40%인 실무형 혼합 문서에서 바이트와 청구 토큰의 괴리가 +2.6%, 94.9%인 한국어 산문에서 +13.1%로 약 다섯 배 벌어진 것을 두 점으로 보인 그림. 두 점 사이는 측정하지 않아 잇지 않았다.</desc>
+  <defs>
+    <pattern id="hatch-bronze" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#9c6f3f" opacity="0.22"/><line x1="0" y1="0" x2="0" y2="7" stroke="#9c6f3f" stroke-width="3.2"/></pattern>
+    <pattern id="hatch-teal" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#4f8a8b" opacity="0.22"/><line x1="0" y1="0" x2="0" y2="7" stroke="#4f8a8b" stroke-width="3.2"/></pattern>
+    <pattern id="hatch-slate" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#6b7fa8" opacity="0.22"/><line x1="0" y1="0" x2="0" y2="7" stroke="#6b7fa8" stroke-width="3.2"/></pattern>
+    <pattern id="hatch-gray" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#767676" opacity="0.22"/><line x1="0" y1="0" x2="0" y2="7" stroke="#767676" stroke-width="3.2"/></pattern>
+  </defs>
+  <text x="40" y="46" font-size="21" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" font-weight="bold">그림 3 — "한국어 할증률" 하나로 말할 수 없습니다</text>
+  <text x="40" y="74" font-size="14" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" opacity="0.9">같은 모델·같은 실행인데 문서 구성이 달라지면 괴리가 다섯 배로 갈립니다.</text>
+  <text x="40" y="96" font-size="12.5" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" opacity="0.85">여기서 괴리는 청구 토큰 비가 바이트 비를 얼마나 넘는지입니다 (청구 토큰 비 ÷ 바이트 비 − 1).</text>
+  <line x1="118" y1="380" x2="830" y2="380" stroke="#767676" stroke-width="1" opacity="0.16"/>
+  <text x="106" y="384" font-size="12" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="end" opacity="0.85">+0%</text>
+  <line x1="118" y1="329.2" x2="830" y2="329.2" stroke="#767676" stroke-width="1" opacity="0.16"/>
+  <text x="106" y="333.2" font-size="12" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="end" opacity="0.85">+3%</text>
+  <line x1="118" y1="278.4" x2="830" y2="278.4" stroke="#767676" stroke-width="1" opacity="0.16"/>
+  <text x="106" y="282.4" font-size="12" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="end" opacity="0.85">+6%</text>
+  <line x1="118" y1="227.6" x2="830" y2="227.6" stroke="#767676" stroke-width="1" opacity="0.16"/>
+  <text x="106" y="231.6" font-size="12" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="end" opacity="0.85">+9%</text>
+  <line x1="118" y1="176.8" x2="830" y2="176.8" stroke="#767676" stroke-width="1" opacity="0.16"/>
+  <text x="106" y="180.8" font-size="12" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="end" opacity="0.85">+12%</text>
+  <line x1="118" y1="126" x2="830" y2="126" stroke="#767676" stroke-width="1" opacity="0.16"/>
+  <text x="106" y="130" font-size="12" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="end" opacity="0.85">+15%</text>
+  <line x1="118" y1="380" x2="118" y2="386" stroke="#767676" stroke-width="1" opacity="0.45"/>
+  <line x1="260.4" y1="380" x2="260.4" y2="386" stroke="#767676" stroke-width="1" opacity="0.45"/>
+  <line x1="402.8" y1="380" x2="402.8" y2="386" stroke="#767676" stroke-width="1" opacity="0.45"/>
+  <line x1="545.2" y1="380" x2="545.2" y2="386" stroke="#767676" stroke-width="1" opacity="0.45"/>
+  <line x1="687.6" y1="380" x2="687.6" y2="386" stroke="#767676" stroke-width="1" opacity="0.45"/>
+  <line x1="830" y1="380" x2="830" y2="386" stroke="#767676" stroke-width="1" opacity="0.45"/>
+  <line x1="118" y1="126" x2="118" y2="380" stroke="#767676" stroke-width="1.2" opacity="0.5"/>
+  <line x1="118" y1="380" x2="830" y2="380" stroke="#767676" stroke-width="1.2" opacity="0.5"/>
+  <text x="62" y="253" font-size="13" fill="#767676" opacity="0.9" text-anchor="middle" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" transform="rotate(-90 62 253)">바이트와 청구 토큰의 괴리</text>
+  <line x1="381.44" y1="335.973" x2="402.8" y2="335.973" stroke="#6b7fa8" stroke-width="3.4" stroke-linecap="round"/>
+  <line x1="381.44" y1="328.973" x2="381.44" y2="342.973" stroke="#6b7fa8" stroke-width="2"/>
+  <line x1="402.8" y1="328.973" x2="402.8" y2="342.973" stroke="#6b7fa8" stroke-width="2"/>
+  <rect x="385.12" y="328.97" width="14" height="14" fill="#6b7fa8"/>
+  <text x="392.12" y="313.973" font-size="17" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="middle" font-weight="bold">+2.6%</text>
+  <text x="392.12" y="361.973" font-size="13.5" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="middle" font-weight="bold">실무형 혼합 (코드 리뷰·디버깅)</text>
+  <circle cx="793.69" cy="158.17" r="8.5" fill="#4f8a8b"/>
+  <text x="793.688" y="138.173" font-size="17" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="middle" font-weight="bold">+13.1%</text>
+  <text x="793.688" y="116.173" font-size="13.5" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="middle" font-weight="bold">한국어 산문</text>
+  <line x1="804" y1="335.973" x2="804" y2="158.173" stroke="#767676" stroke-width="1.4" opacity="0.6"/>
+  <line x1="798" y1="335.973" x2="804" y2="335.973" stroke="#767676" stroke-width="1.4" opacity="0.6"/>
+  <line x1="798" y1="158.173" x2="804" y2="158.173" stroke="#767676" stroke-width="1.4" opacity="0.6"/>
+  <text x="814" y="243.073" font-size="12.5" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" opacity="0.9">약</text>
+  <text x="814" y="260.073" font-size="13.5" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" font-weight="bold">다섯 배</text>
+  <line x1="412.8" y1="327.973" x2="779.688" y2="170.173" stroke="#767676" stroke-width="1.6" stroke-dasharray="3 7" opacity="0.42"/>
+  <text x="118" y="404" font-size="12" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="middle" opacity="0.85">0%</text>
+  <text x="260.4" y="404" font-size="12" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="middle" opacity="0.85">20%</text>
+  <text x="402.8" y="404" font-size="12" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="middle" opacity="0.85">40%</text>
+  <text x="545.2" y="404" font-size="12" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="middle" opacity="0.85">60%</text>
+  <text x="687.6" y="404" font-size="12" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="middle" opacity="0.85">80%</text>
+  <text x="830" y="404" font-size="12" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="middle" opacity="0.85">100%</text>
+  <text x="474" y="430" font-size="13.5" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" text-anchor="middle" opacity="0.92">문서의 한글 어절 비중</text>
+  <rect x="118" y="452" width="12" height="12" fill="#6b7fa8"/>
+  <text x="142" y="462" font-size="12" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" opacity="0.92">실무형 혼합 (코드 리뷰·디버깅) — 한글 어절 37~40% · 바이트 비 ×1.064 → 청구 토큰 비 ×1.092</text>
+  <circle cx="124" cy="480" r="6" fill="#4f8a8b"/>
+  <text x="142" y="484" font-size="12" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" opacity="0.92">한국어 산문 — 한글 어절 94.9% · 바이트 비 ×1.113 → 청구 토큰 비 ×1.259</text>
+  <text x="118" y="516" font-size="13" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" font-weight="bold">두 점 사이를 선으로 잇지 않았습니다 — 그 구간은 재지 않았습니다.</text>
+  <text x="118" y="536" font-size="12.5" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" opacity="0.9">점선은 두 점이 있다는 표시일 뿐이고, 중간 비중에서 괴리가 얼마인지는 이 측정으로 말할 수 없습니다.</text>
+  <text x="40" y="568" font-size="12" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" opacity="0.92">조건: 모델 gpt-5-6-sol · gpt-5.4 (기준선 실행) · 토크나이저 unverified · 실행일 2026-08-27 ·</text>
+  <text x="40" y="585" font-size="12" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" opacity="0.92">표본 같은 내용을 한국어와 영어로 각각 쓴 여덟 쌍 · 무압축 · 과금 방식 Pay-as-you-go · 프롬프트 캐시 전부 꺼진 상태.</text>
+  <text x="40" y="602" font-size="12" fill="#767676" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Nanum Gothic','Noto Sans CJK KR',sans-serif" opacity="0.92">한국어 fixture 는 영어본을 옮겨 쓴 것이라 번역체 편향이 있습니다 — 각 언어로 따로 쓴 문서와는 어절 구성이 다를 수 있습니다.</text>
+</svg>

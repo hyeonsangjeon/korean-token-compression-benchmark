@@ -1,0 +1,144 @@
+{
+  "task_id": "compression_sweep_003_en",
+  "family": "compression_sweep",
+  "lang": "en",
+  "system": "You are a developer who writes tests. Judge only from the provided tool output and do not guess at anything the tool output does not say. Follow the requested output format exactly.",
+  "instruction": "Read the spec and the implementation in the tool output together and **write a unit test that checks this implementation.**\n\n- Import `quota_state.py` and call `quota_state`. **Do not restate the implementation inside the test file** — a copy is not the thing under test.\n- Base the cases on the rules in the spec and on the recorded calls. Write **at least 6** test cases.\n- The given implementation is taken to satisfy the spec. So **every test you write must pass against it**, and must fail against an implementation that breaks the spec.\n- Standard library only. Use `unittest`, or define functions whose names start with `test_`. **pytest is not installed.**\n- Network access and external processes are blocked.\n\nOutput format: a single ```python code block holding the whole test file, with no commentary.",
+  "tool_outputs": [
+    {
+      "label": "spec",
+      "kind": "json",
+      "content": "{\n  \"title\": \"quota band classifier for the usage report\",\n  \"module\": \"quota_state.py\",\n  \"function\": \"quota_state\",\n  \"signature\": \"quota_state(used: int, limit: int, grace_pct: int) -> str\",\n  \"rules\": [\n    {\n      \"id\": 1,\n      \"rule\": \"The state comes from the ratio of used over limit and from nothing else.\"\n    },\n    {\n      \"id\": 2,\n      \"rule\": \"A ratio below 0.8 is ok.\"\n    },\n    {\n      \"id\": 3,\n      \"rule\": \"A ratio of 0.8 or more but still below 1.0 is warning, so 0.8 itself already counts as warning.\"\n    },\n    {\n      \"id\": 4,\n      \"rule\": \"A ratio of 1.0 or more that stays at or below the grace ceiling is grace, and a ratio sitting exactly on the ceiling is still grace.\"\n    },\n    {\n      \"id\": 5,\n      \"rule\": \"The grace ceiling is 1 plus grace_pct divided by 100, because grace_pct is a percentage and not a fraction.\"\n    },\n    {\n      \"id\": 6,\n      \"rule\": \"A ratio above the grace ceiling is over, and there is no band past that one.\"\n    },\n    {\n      \"id\": 7,\n      \"rule\": \"A limit of zero or less is rejected with ValueError, and zero is rejected along with the negative values.\"\n    },\n    {\n      \"id\": 8,\n      \"rule\": \"A negative used value is rejected with ValueError, and so is a grace_pct outside the range 0 to 100.\"\n    }\n  ]\n}"
+    },
+    {
+      "label": "observed_calls",
+      "kind": "json",
+      "content": "{\n  \"source\": \"traffic mirror\",\n  \"captured_on\": \"2026-08-30\",\n  \"calls\": [\n    {\n      \"n\": 1,\n      \"call\": \"quota_state(120, 100, 100)\",\n      \"result\": \"'grace'\",\n      \"note\": \"the largest grace the report allows still has a ceiling of its own\"\n    },\n    {\n      \"n\": 2,\n      \"call\": \"quota_state(125, 100, 25)\",\n      \"result\": \"'grace'\",\n      \"note\": \"sitting exactly on the grace ceiling, which is still inside the band\"\n    },\n    {\n      \"n\": 3,\n      \"call\": \"quota_state(0, 100, 25)\",\n      \"result\": \"'ok'\",\n      \"note\": \"an account that has not used anything yet is the most common report row\"\n    },\n    {\n      \"n\": 4,\n      \"call\": \"quota_state(70, 100, 25)\",\n      \"result\": \"'ok'\",\n      \"note\": \"the ordinary state that most accounts stay in all month\"\n    },\n    {\n      \"n\": 5,\n      \"call\": \"quota_state(79, 100, 25)\",\n      \"result\": \"'ok'\",\n      \"note\": \"one unit below the warning band, still reported as ok\"\n    },\n    {\n      \"n\": 6,\n      \"call\": \"quota_state(80, 100, 25)\",\n      \"result\": \"'warning'\",\n      \"note\": \"the exact point where the warning band starts\"\n    },\n    {\n      \"n\": 7,\n      \"call\": \"quota_state(99, 100, 25)\",\n      \"result\": \"'warning'\",\n      \"note\": \"the last whole unit before the limit is reached\"\n    },\n    {\n      \"n\": 8,\n      \"call\": \"quota_state(100, 100, 25)\",\n      \"result\": \"'grace'\",\n      \"note\": \"reaching the limit exactly moves the account into the grace band\"\n    },\n    {\n      \"n\": 9,\n      \"call\": \"quota_state(110, 100, 25)\",\n      \"result\": \"'grace'\",\n      \"note\": \"inside the grace band, which is where the reminder mail is sent\"\n    },\n    {\n      \"n\": 10,\n      \"call\": \"quota_state(126, 100, 25)\",\n      \"result\": \"'over'\",\n      \"note\": \"one unit past the grace ceiling, which is where throttling starts\"\n    },\n    {\n      \"n\": 11,\n      \"call\": \"quota_state(200, 100, 25)\",\n      \"result\": \"'over'\",\n      \"note\": \"well past the ceiling, reported the same way as one unit past it\"\n    },\n    {\n      \"n\": 12,\n      \"call\": \"quota_state(150, 100, 0)\",\n      \"result\": \"'over'\",\n      \"note\": \"an account with no grace at all leaves the band immediately\"\n    },\n    {\n      \"n\": 13,\n      \"call\": \"quota_state(100, 100, 0)\",\n      \"result\": \"'grace'\",\n      \"note\": \"with no grace the limit itself is still the last accepted point\"\n    },\n    {\n      \"n\": 14,\n      \"call\": \"quota_state(201, 100, 100)\",\n      \"result\": \"'over'\",\n      \"note\": \"even the largest grace runs out at twice the limit\"\n    },\n    {\n      \"n\": 15,\n      \"call\": \"quota_state(1, 0, 25)\",\n      \"result\": \"ValueError\",\n      \"note\": \"a limit of zero reaches this function from a misconfigured plan\"\n    },\n    {\n      \"n\": 16,\n      \"call\": \"quota_state(1, -100, 25)\",\n      \"result\": \"ValueError\",\n      \"note\": \"a negative limit is rejected the same way a zero limit is\"\n    },\n    {\n      \"n\": 17,\n      \"call\": \"quota_state(1, 100, 101)\",\n      \"result\": \"ValueError\",\n      \"note\": \"a grace percentage above one hundred is rejected as out of range\"\n    },\n    {\n      \"n\": 18,\n      \"call\": \"quota_state(1, 100, -1)\",\n      \"result\": \"ValueError\",\n      \"note\": \"a negative grace percentage is rejected as out of range too\"\n    },\n    {\n      \"n\": 19,\n      \"call\": \"quota_state(1, 100, 100)\",\n      \"result\": \"'ok'\",\n      \"note\": \"a grace percentage of exactly one hundred is inside the range\"\n    },\n    {\n      \"n\": 20,\n      \"call\": \"quota_state(1, 100, 0)\",\n      \"result\": \"'ok'\",\n      \"note\": \"a grace percentage of exactly zero is inside the range as well\"\n    },\n    {\n      \"n\": 21,\n      \"call\": \"quota_state(4, 5, 25)\",\n      \"result\": \"'warning'\",\n      \"note\": \"a small limit gives the same bands as a large one\"\n    },\n    {\n      \"n\": 22,\n      \"call\": \"quota_state(799, 1000, 25)\",\n      \"result\": \"'ok'\",\n      \"note\": \"a thousand unit limit puts the warning boundary at eight hundred\"\n    },\n    {\n      \"n\": 23,\n      \"call\": \"quota_state(-1, 100, 25)\",\n      \"result\": \"ValueError\",\n      \"note\": \"a negative usage figure reaches the report after a refund is applied twice\"\n    },\n    {\n      \"n\": 24,\n      \"call\": \"quota_state(800, 1000, 25)\",\n      \"result\": \"'warning'\",\n      \"note\": \"the warning boundary scales with the limit rather than being fixed\"\n    }\n  ]\n}"
+    },
+    {
+      "label": "service_log",
+      "kind": "log",
+      "content": "[2026-08-30T04:12:00Z] INFO  boot: usage report builder starting, quota bands enabled\n[2026-08-30T04:12:00Z] INFO  boot: loading the recorded band decisions from the billing audit trail\n[2026-08-30T04:12:01Z] INFO  report: 24 recorded decisions loaded for replay against the current implementation\n[2026-08-30T04:12:01Z] DEBUG report: band counts for the last cycle were ok 812, warning 44, grace 9, over 3\n[2026-08-30T04:12:01Z] DEBUG report: the grace band held 9 accounts for an average of 4 days each\n[2026-08-30T04:12:02Z] WARN  report: an account whose ratio landed exactly on the grace ceiling was reported as grace and not as over\n[2026-08-30T04:12:02Z] INFO  report: 3 of 24 recorded decisions sit on a band boundary\n[2026-08-30T04:12:03Z] WARN  incident: ticket 6207 was opened because grace_pct was read as a fraction and the ceiling became 26 times the limit\n[2026-08-30T04:12:03Z] WARN  incident: ticket 6219 was opened because a ratio of exactly 0.8 was still reported as ok\n[2026-08-30T04:12:04Z] INFO  audit: the report calls this function once per account per cycle\n[2026-08-30T04:12:04Z] WARN  audit: a misconfigured plan can hand a limit of zero to the report path\n[2026-08-30T04:12:05Z] INFO  audit: a refund applied twice can hand a used value below zero to the report path\n[2026-08-30T04:12:05Z] DEBUG replay: the warning boundary sample sat on the boundary and matched\n[2026-08-30T04:12:05Z] DEBUG replay: the ceiling sample sat on the grace ceiling and matched\n[2026-08-30T04:12:06Z] DEBUG replay: the throttling sample was the first one past the ceiling and matched\n[2026-08-30T04:12:06Z] DEBUG replay: the zero limit sample raised ValueError as the audit trail captured\n[2026-08-30T04:12:07Z] DEBUG replay: the out of range percentage sample raised ValueError as the audit trail captured\n[2026-08-30T04:12:07Z] INFO  replay: 24 of 24 recorded decisions matched the captured band\n[2026-08-30T04:12:08Z] INFO  coverage: the current test file covers 4 of the 8 documented rules\n[2026-08-30T04:12:08Z] WARN  coverage: no test currently exercises the lower boundary of the warning band\n[2026-08-30T04:12:09Z] WARN  coverage: no test currently exercises a ratio that lands on the grace ceiling\n[2026-08-30T04:12:09Z] WARN  coverage: no test currently passes a grace percentage outside the accepted range\n[2026-08-30T04:12:10Z] INFO  coverage: the missing cases are listed in the recorded decisions document\n[2026-08-30T04:12:10Z] INFO  release: the report blocks a rollout while any recorded decision disagrees\n[2026-08-30T04:12:11Z] INFO  release: rollout gate passed for build b91e40 at the previous run\n[2026-08-30T04:12:11Z] INFO  release: rollout gate passed for build b91e40 at the previous run\n[2026-08-30T04:12:12Z] INFO  audit: no caller stores the band name, they all branch on it directly\n[2026-08-30T04:12:12Z] INFO  audit: the four band names are fixed and no caller accepts a fifth one\n[2026-08-30T04:12:13Z] INFO  shutdown: report builder finished, 0 errors and 5 warnings recorded\n[2026-08-30T04:12:13Z] INFO  shutdown: the next run reuses the same recorded band decisions"
+    },
+    {
+      "label": "implementation",
+      "kind": "code",
+      "content": "def quota_state(used, limit, grace_pct):\n    if limit <= 0:\n        raise ValueError(\"limit must be positive\")\n    if used < 0:\n        raise ValueError(\"used must not be negative\")\n    if grace_pct < 0 or grace_pct > 100:\n        raise ValueError(\"grace_pct is out of range\")\n    ratio = used / limit\n    ceiling = 1.0 + grace_pct / 100.0\n    if ratio < 0.8:\n        return \"ok\"\n    if ratio < 1.0:\n        return \"warning\"\n    if ratio <= ceiling:\n        return \"grace\"\n    return \"over\"\n"
+    }
+  ],
+  "judge": {
+    "type": "run_generated_tests",
+    "module": "quota_state.py",
+    "source_from": "implementation",
+    "min_tests": 6,
+    "defects": [
+      {
+        "name": "the_warning_band_starts_late",
+        "why": "a ratio of exactly 0.8 is still reported as ok (rule 3 broken)",
+        "replace": [
+          {
+            "old": "    if ratio < 0.8:",
+            "new": "    if ratio <= 0.8:"
+          }
+        ]
+      },
+      {
+        "name": "the_grace_ceiling_is_exclusive",
+        "why": "a ratio sitting exactly on the ceiling falls through to over (rule 4 broken)",
+        "replace": [
+          {
+            "old": "    if ratio <= ceiling:",
+            "new": "    if ratio < ceiling:"
+          }
+        ]
+      },
+      {
+        "name": "grace_pct_is_read_as_a_fraction",
+        "why": "grace_pct is added directly, so the ceiling grows by a factor rather than a percent (rule 5 broken)",
+        "replace": [
+          {
+            "old": "    ceiling = 1.0 + grace_pct / 100.0",
+            "new": "    ceiling = 1.0 + grace_pct"
+          }
+        ]
+      },
+      {
+        "name": "a_limit_of_zero_is_allowed_through",
+        "why": "only a negative limit is rejected, so zero reaches the division (rule 7 broken)",
+        "replace": [
+          {
+            "old": "    if limit <= 0:",
+            "new": "    if limit < 0:"
+          }
+        ]
+      },
+      {
+        "name": "a_negative_usage_figure_is_allowed",
+        "why": "the check on used is gone, so a refunded account reports ok (rule 8 broken)",
+        "replace": [
+          {
+            "old": "    if used < 0:\n        raise ValueError(\"used must not be negative\")\n",
+            "new": ""
+          }
+        ]
+      },
+      {
+        "name": "the_grace_percentage_has_no_upper_bound",
+        "why": "a grace_pct above 100 is accepted and widens the band (rule 8 broken)",
+        "replace": [
+          {
+            "old": "    if grace_pct < 0 or grace_pct > 100:",
+            "new": "    if grace_pct < 0:"
+          }
+        ]
+      }
+    ],
+    "self_test": "import unittest\n\nfrom quota_state import quota_state\n\n\nclass QuotaStateTest(unittest.TestCase):\n    def test_well_under_the_limit_is_ok(self):\n        self.assertEqual(quota_state(70, 100, 25), \"ok\")\n\n    def test_warning_starts_exactly_at_eight_tenths(self):\n        self.assertEqual(quota_state(80, 100, 25), \"warning\")\n\n    def test_just_under_the_limit_is_still_warning(self):\n        self.assertEqual(quota_state(99, 100, 25), \"warning\")\n\n    def test_reaching_the_limit_is_grace(self):\n        self.assertEqual(quota_state(100, 100, 25), \"grace\")\n\n    def test_sitting_exactly_on_the_ceiling_is_grace(self):\n        self.assertEqual(quota_state(125, 100, 25), \"grace\")\n\n    def test_one_step_past_the_ceiling_is_over(self):\n        self.assertEqual(quota_state(126, 100, 25), \"over\")\n\n    def test_a_limit_of_zero_is_rejected(self):\n        with self.assertRaises(ValueError):\n            quota_state(1, 0, 25)\n\n    def test_a_negative_used_value_is_rejected(self):\n        with self.assertRaises(ValueError):\n            quota_state(-1, 100, 25)\n\n    def test_a_grace_percentage_above_one_hundred_is_rejected(self):\n        with self.assertRaises(ValueError):\n            quota_state(1, 100, 101)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+  },
+  "reference_pairs": [
+    {
+      "name": "fraction_incident_and_the_call_that_replays_it",
+      "definition": "grace_pct was read as a fraction and the ceiling became 26 times the limit",
+      "use": "the largest grace the report allows",
+      "note": "The recorded call passes the largest grace the range accepts; the incident line is the only place that says what goes wrong when that percentage is read as a fraction instead."
+    },
+    {
+      "name": "percentage_rule_and_the_ceiling_call",
+      "definition": "The grace ceiling is 1 plus grace_pct",
+      "use": "sitting exactly on the grace ceiling",
+      "note": "The recorded call sits on the ceiling but never says where the ceiling is; only rule 5 turns grace_pct into a number."
+    },
+    {
+      "name": "negative_used_rule_and_the_refund_call",
+      "definition": "A negative used value is rejected",
+      "use": "a negative usage figure",
+      "note": "The recorded call shows a negative usage figure arriving; only rule 8 says it must be refused rather than classified."
+    }
+  ],
+  "source": {
+    "origin": "synthetic",
+    "license": "CC0-1.0",
+    "generated_by": "tools/build_sweep_fixtures.py (압축률 구간 스윕 전용, 2026-08-30)",
+    "real_identifiers": "none — 조직·인물·시스템 식별자를 넣지 않았다"
+  },
+  "meta": {
+    "pair": "compression_sweep_003_ko",
+    "authored_in": "en",
+    "derived_from": "두 언어를 같은 생성기에서 함께 찍었다 — 행 수·호출·기대값이 정의상 같다",
+    "module": "quota_state.py",
+    "function": "quota_state",
+    "defect_count": 6,
+    "why_defects": [
+      "a ratio of exactly 0.8 is still reported as ok (rule 3 broken)",
+      "a ratio sitting exactly on the ceiling falls through to over (rule 4 broken)",
+      "grace_pct is added directly, so the ceiling grows by a factor rather than a percent (rule 5 broken)",
+      "only a negative limit is rejected, so zero reaches the division (rule 7 broken)",
+      "the check on used is gone, so a refunded account reports ok (rule 8 broken)",
+      "a grace_pct above 100 is accepted and widens the band (rule 8 broken)"
+    ],
+    "compression_sensitivity_hint": "json+log",
+    "authored_for": "압축률 구간 스윕 (results/20260830-compression-ceiling.md §5)",
+    "compressor_existed_first": true,
+    "notes": "도구 출력이 입력을 지배하도록 만든 fixture 다. 규칙 8개 중 가운데 셋과 기록 호출 24행 중 19행이 행 표본화에서 사라지고, 사고 기록 줄은 결정적인 값을 48자 뒤에 둬서 절단에 걸린다. **구현은 어느 강도에서도 압축되지 않으므로**(code 는 압축 대상이 아니다) 이 계열이 재는 것은 「압축하면 답을 잃는다」가 아니라 「압축하면 무엇을 시험해야 하는지를 잃는다」이다. 압축기가 fixture 보다 먼저 있었다 — METHODOLOGY §9.2-8 의 낙관 편향이 품질 곡선 쪽에도 있다."
+  }
+}

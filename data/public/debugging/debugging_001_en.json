@@ -1,0 +1,82 @@
+{
+  "task_id": "debugging_001_en",
+  "family": "debugging",
+  "lang": "en",
+  "system": "You are a developer debugging an incident. Judge only from the tool output provided. Do not speculate beyond it. Follow the requested output format exactly.",
+  "instruction": "Read the tool output together and identify **the point where a response with an empty body was treated as success**.\n\nOutput format:\n1) The first line must start with `Root cause:` followed by that **single** location as `file:line`.\n2) From the second line on, explain the reasoning, quoting the tool output.\n\nDo not assume the top stack frame is the root cause.",
+  "tool_outputs": [
+    {
+      "label": "stack_trace",
+      "kind": "text",
+      "content": "Traceback (most recent call last):\n  File \"src/api/handlers.py\", line 88, in get_profile\n    data = client.get_json(f\"/v1/users/{user_id}\")\n  File \"src/client/http.py\", line 104, in get_json\n    return self._parse(resp)\n  File \"src/client/http.py\", line 132, in _parse\n    return json.loads(resp.body)\n  File \"/usr/lib/python3.11/json/__init__.py\", line 346, in loads\n    return _default_decoder.decode(s)\njson.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+    },
+    {
+      "label": "app_log",
+      "kind": "log",
+      "content": "[2026-08-26T11:20:41Z] INFO  http: GET /v1/users/8831 -> 503 (attempt 1/3)\n[2026-08-26T11:20:41Z] INFO  retry: backing off 200ms\n[2026-08-26T11:20:42Z] INFO  http: GET /v1/users/8831 -> 503 (attempt 2/3)\n[2026-08-26T11:20:42Z] INFO  retry: backing off 400ms\n[2026-08-26T11:20:43Z] INFO  http: GET /v1/users/8831 -> 204 (attempt 3/3)\n[2026-08-26T11:20:43Z] INFO  retry: status not in retry set, returning response as is\n[2026-08-26T11:20:43Z] ERROR api: unhandled JSONDecodeError in get_profile"
+    },
+    {
+      "label": "source_excerpt",
+      "kind": "code",
+      "content": "src/client/retry.py:52:    def call(self, fn, *args, **kwargs):\nsrc/client/retry.py:53:        for attempt in range(1, self.max_attempts + 1):\nsrc/client/retry.py:54:            resp = fn(*args, **kwargs)\nsrc/client/retry.py:55:            if resp.status in self.retry_on and attempt < self.max_attempts:\nsrc/client/retry.py:56:                _sleep(self.backoff_ms * 2 ** (attempt - 1))\nsrc/client/retry.py:57:                continue\nsrc/client/retry.py:58:            return resp\nsrc/client/http.py:130:    def _parse(self, resp):\nsrc/client/http.py:131:        # assumes the caller already checked the status code\nsrc/client/http.py:132:        return json.loads(resp.body)"
+    }
+  ],
+  "judge": {
+    "type": "locations",
+    "answer_line": "Root cause:",
+    "required": [
+      "src/client/retry.py:58"
+    ],
+    "excluded": [
+      "src/client/http.py:132"
+    ],
+    "line_tolerance": 2,
+    "require_anchor_for_inexact": true
+  },
+  "reference_pairs": [
+    {
+      "name": "final_attempt_status",
+      "definition": "GET /v1/users/8831 -> 204 (attempt 3/3)",
+      "use": "retry: status not in retry set, returning response as is",
+      "note": "「재시도 대상 상태 코드가 아니다」라고만 적은 줄은 그 상태 코드를 다시 적지 않는다. 204 를 적은 앞줄이 없어지면 응답 본문이 왜 비었는지 알 수 없다."
+    }
+  ],
+  "source": {
+    "origin": "synthetic",
+    "license": "CC0-1.0",
+    "generated_by": "hand-written (태스크 셋 첫 판, 2026-08-27)",
+    "real_identifiers": "none — 조직·인물·시스템 식별자를 넣지 않았다"
+  },
+  "meta": {
+    "pair": "debugging_001_ko",
+    "authored_in": "ko",
+    "derived_from": "debugging_001_ko (사람 번역)",
+    "answer_line": "Root cause:",
+    "required": [
+      "src/client/retry.py:58"
+    ],
+    "excluded": [
+      "src/client/http.py:132"
+    ],
+    "why_required": [
+      "retry.py:58 은 재시도 대상이 아닌 상태 코드를 모두 정상 응답으로 반환한다. 204 는 본문이 비어 있으므로 여기서 걸러졌어야 한다",
+      "204 를 받았다는 사실은 로그에만 있다 — 스택 트레이스에는 없다"
+    ],
+    "why_excluded": [
+      "http.py:132 는 예외가 터진 곳일 뿐이다. 스택 트레이스 최상단을 그대로 답하면 오답으로 처리된다"
+    ],
+    "compression_sensitivity_hint": "log",
+    "notes": "정답의 결정적 근거(204 응답)가 로그에만 있다. 로그 정규화·중복 제거가 시도 3의 상태 코드를 지우면 풀 수 없게 된다.",
+    "superseded_judge": {
+      "replaced_on": "2026-08-29",
+      "reason": "위치 판정기 v2 로 교체. 이 스펙은 답 줄의 `파일:줄번호` 정확 일치를 요구해, 결함을 맞게 짚고 줄 번호가 한두 줄 어긋난 답을 실패로 찍었다. METHODOLOGY §9.3-10/12 참조. 과거 레코드 재채점을 위해 원문 그대로 남긴다.",
+      "spec": {
+        "type": "regex_all",
+        "patterns": [
+          "(?m)^\\W{0,6}Root cause:\\W{0,6}[^\\n]*src/client/retry\\.py:58",
+          "(?m)^\\W{0,6}Root cause:\\W{0,6}(?=[^\\n]*src/client/retry\\.py:58)(?![^\\n]*src/client/http\\.py:132)"
+        ]
+      }
+    }
+  }
+}

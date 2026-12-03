@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 700" width="1240" height="700" role="img" aria-labelledby="t d">
+  <title id="t">Korean vs English Token Compression — Live API Record vs Offline Tokenizer Model</title>
+  <desc id="d">Two-panel comparison strictly separating recorded live API billable-token cost deltas (gpt-5.4 6-run variance n=972 and gpt-5-6-sol sweep n=126 of 540, tokenizer unverified) from deterministic offline tiktoken o200k_base compression ratios, reference dangling rates, and prompt-cache breakeven ceilings (0 live API calls).</desc>
+  <rect x="0.0" y="0.0" width="1240.0" height="700.0" fill="#ffffff"/>
+  <text x="28.0" y="34.0" font-size="19" fill="#0f172a" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" font-weight="bold">Korean vs English Token Compression — Live API Record vs Offline Tokenizer Model</text>
+  <text x="28.0" y="56.0" font-size="11.5" fill="#475569" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif">Strict provenance separation: recorded billable API cost deltas (left) vs deterministic offline o200k_base &amp; reference integrity (right)</text>
+  <rect x="24.0" y="72.0" width="588.0" height="554.0" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" rx="8"/>
+  <rect x="40.0" y="86.0" width="556.0" height="24.0" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.1" rx="4"/>
+  <text x="52.0" y="102.0" font-size="11" fill="#0f766e" font-family="'DejaVu Sans Mono','SFMono-Regular','Consolas',monospace" font-weight="bold">LIVE API RECORDED · 2026-08-29/30 · tokenizer: unverified</text>
+  <text x="40.0" y="132.0" font-size="14" fill="#0f172a" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" font-weight="bold">A. Recorded Billable Cost Δ% &amp; Cache-Minimum Cliff</text>
+  <text x="40.0" y="152.0" font-size="10.5" fill="#475569" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif">Cost per passed task Δ% (B structural L2 vs A baseline, gpt-5.4, 95% t-CI, n=972)</text>
+  <line x1="210.4" y1="164.0" x2="210.4" y2="316.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="210.4" y="331.0" font-size="10" fill="#475569" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" text-anchor="middle">-10%</text>
+  <line x1="275.2" y1="164.0" x2="275.2" y2="316.0" stroke="#0f172a" stroke-width="1.2"/>
+  <text x="275.2" y="331.0" font-size="10" fill="#475569" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" text-anchor="middle">0%</text>
+  <line x1="340.0" y1="164.0" x2="340.0" y2="316.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="340.0" y="331.0" font-size="10" fill="#475569" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" text-anchor="middle">+10%</text>
+  <line x1="404.8" y1="164.0" x2="404.8" y2="316.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="404.8" y="331.0" font-size="10" fill="#475569" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" text-anchor="middle">+20%</text>
+  <line x1="469.6" y1="164.0" x2="469.6" y2="316.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="469.6" y="331.0" font-size="10" fill="#475569" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" text-anchor="middle">+30%</text>
+  <line x1="40.0" y1="238.0" x2="594.0" y2="238.0" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 3"/>
+  <text x="168.0" y="188.5" font-size="11" fill="#0f172a" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" text-anchor="end" font-weight="bold">Debugging · EN</text>
+  <polygon points="237.6,174.0 275.2,174.0 275.2,194.0 237.6,194.0" fill="#0072b2"/>
+  <line x1="215.6" y1="184.0" x2="259.6" y2="184.0" stroke="#0f172a" stroke-width="1.8"/>
+  <line x1="215.6" y1="179.5" x2="215.6" y2="188.5" stroke="#0f172a" stroke-width="1.6"/>
+  <line x1="259.6" y1="179.5" x2="259.6" y2="188.5" stroke="#0f172a" stroke-width="1.6"/>
+  <text x="285.2" y="188.5" font-size="10.5" fill="#0072b2" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" font-weight="bold">-5.8% [-9.2, -2.4]</text>
+  <text x="168.0" y="220.5" font-size="11" fill="#0f172a" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" text-anchor="end" font-weight="bold">Debugging · KO</text>
+  <polygon points="246.7,206.0 275.2,206.0 275.2,226.0 246.7,226.0" fill="#d55e00"/>
+  <line x1="226.0" y1="216.0" x2="267.4" y2="216.0" stroke="#0f172a" stroke-width="1.8"/>
+  <line x1="226.0" y1="211.5" x2="226.0" y2="220.5" stroke="#0f172a" stroke-width="1.6"/>
+  <line x1="267.4" y1="211.5" x2="267.4" y2="220.5" stroke="#0f172a" stroke-width="1.6"/>
+  <text x="285.2" y="220.5" font-size="10.5" fill="#d55e00" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" font-weight="bold">-4.4% [-7.6, -1.2]</text>
+  <text x="168.0" y="264.5" font-size="11" fill="#0f172a" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" text-anchor="end" font-weight="bold">Test Gen · EN</text>
+  <polygon points="275.2,250.0 302.4,250.0 302.4,270.0 275.2,270.0" fill="#0072b2"/>
+  <line x1="277.8" y1="260.0" x2="327.0" y2="260.0" stroke="#0f172a" stroke-width="1.8"/>
+  <line x1="277.8" y1="255.5" x2="277.8" y2="264.5" stroke="#0f172a" stroke-width="1.6"/>
+  <line x1="327.0" y1="255.5" x2="327.0" y2="264.5" stroke="#0f172a" stroke-width="1.6"/>
+  <text x="337.0" y="264.5" font-size="10.5" fill="#0072b2" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" font-weight="bold">+4.2% [+0.4, +8.0]</text>
+  <text x="168.0" y="296.5" font-size="11" fill="#0f172a" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" text-anchor="end" font-weight="bold">Test Gen · KO</text>
+  <polygon points="275.2,282.0 384.1,282.0 384.1,302.0 275.2,302.0" fill="#d55e00"/>
+  <line x1="312.8" y1="292.0" x2="455.3" y2="292.0" stroke="#0f172a" stroke-width="1.8"/>
+  <line x1="312.8" y1="287.5" x2="312.8" y2="296.5" stroke="#0f172a" stroke-width="1.6"/>
+  <line x1="455.3" y1="287.5" x2="455.3" y2="296.5" stroke="#0f172a" stroke-width="1.6"/>
+  <text x="463.3" y="296.5" font-size="11" fill="#d55e00" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" font-weight="bold">+16.8%</text>
+  <text x="265.2" y="296.5" font-size="9.8" fill="#475569" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" text-anchor="end">CI [+5.8, +27.8]</text>
+  <text x="460.0" y="188.5" font-size="10" fill="#0f766e" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" font-weight="bold">Cold (&lt;1,024 tok):</text>
+  <text x="460.0" y="220.5" font-size="10" fill="#0f766e" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif">both save 4.4–5.8%</text>
+  <text x="40.0" y="351.0" font-size="10" fill="#b45309" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" font-weight="bold">Test Gen KO: L2 cut input tokens -21.5%, dropped input &lt;1,024 (cache read 26,624-&gt;0) -&gt; input cost +26.8%.</text>
+  <line x1="40.0" y1="366.0" x2="594.0" y2="366.0" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="40.0" y="386.0" font-size="11" fill="#0f172a" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" font-weight="bold">Sweep Input-Side Cost Δ% vs Baseline (gpt-5-6-sol cold-start, α=1.25, n=126 of 540)</text>
+  <rect x="40.0" y="396.0" width="12.0" height="10.0" fill="#0072b2" rx="2"/>
+  <text x="58.0" y="405.0" font-size="10" fill="#0f172a" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif">EN (cache off at L5)</text>
+  <rect x="210.0" y="396.0" width="12.0" height="10.0" fill="#d55e00" rx="2"/>
+  <text x="228.0" y="405.0" font-size="10" fill="#0f172a" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif">KO (cache off at L6 -&gt; +3.6pp cliff)</text>
+  <line x1="90.0" y1="422.0" x2="574.0" y2="422.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="82.0" y="425.5" font-size="10" fill="#475569" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" text-anchor="end">0%</text>
+  <line x1="90.0" y1="458.0" x2="574.0" y2="458.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="82.0" y="461.5" font-size="10" fill="#475569" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" text-anchor="end">-20%</text>
+  <line x1="90.0" y1="494.0" x2="574.0" y2="494.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="82.0" y="497.5" font-size="10" fill="#475569" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" text-anchor="end">-40%</text>
+  <line x1="90.0" y1="530.0" x2="574.0" y2="530.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="82.0" y="533.5" font-size="10" fill="#475569" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" text-anchor="end">-60%</text>
+  <line x1="90.0" y1="566.0" x2="574.0" y2="566.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="82.0" y="569.5" font-size="10" fill="#475569" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" text-anchor="end">-80%</text>
+  <text x="48" y="494.0" font-size="10" fill="#475569" text-anchor="middle" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" transform="rotate(-90 48 494.0)">Input Cost Δ%</text>
+  <line x1="90.0" y1="422.0" x2="90.0" y2="566.0" stroke="#475569" stroke-width="1.1"/>
+  <line x1="90.0" y1="566.0" x2="574.0" y2="566.0" stroke="#475569" stroke-width="1.1"/>
+  <polyline points="112.0,450.1 200.0,477.3 288.0,481.6 376.0,489.9 464.0,494.5 552.0,538.8" fill="none" stroke="#0072b2" stroke-width="2.3"/>
+  <polyline points="112.0,446.8 200.0,471.1 288.0,474.9 376.0,476.7 464.0,547.3 552.0,540.8" fill="none" stroke="#d55e00" stroke-width="2.3"/>
+  <polygon points="107.8,445.9 116.2,445.9 116.2,454.3 107.8,454.3" fill="#0072b2" stroke="#ffffff" stroke-width="1.2"/>
+  <polygon points="195.8,473.1 204.2,473.1 204.2,481.5 195.8,481.5" fill="#0072b2" stroke="#ffffff" stroke-width="1.2"/>
+  <polygon points="283.8,477.4 292.2,477.4 292.2,485.8 283.8,485.8" fill="#0072b2" stroke="#ffffff" stroke-width="1.2"/>
+  <polygon points="371.8,485.7 380.2,485.7 380.2,494.1 371.8,494.1" fill="#0072b2" stroke="#ffffff" stroke-width="1.2"/>
+  <polygon points="459.8,490.3 468.2,490.3 468.2,498.7 459.8,498.7" fill="#0072b2" stroke="#ffffff" stroke-width="1.2"/>
+  <polygon points="547.8,534.6 556.2,534.6 556.2,543.0 547.8,543.0" fill="#0072b2" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="112.0" cy="446.8" r="4.6" fill="#d55e00" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="200.0" cy="471.1" r="4.6" fill="#d55e00" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="288.0" cy="474.9" r="4.6" fill="#d55e00" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="376.0" cy="476.7" r="4.6" fill="#d55e00" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="464.0" cy="547.3" r="4.6" fill="#d55e00" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="552.0" cy="540.8" r="4.6" fill="#d55e00" stroke="#ffffff" stroke-width="1.2"/>
+  <text x="464.0" y="482.5" font-size="9.8" fill="#0072b2" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" text-anchor="middle" font-weight="bold">EN L5 -40.3%</text>
+  <text x="454.0" y="561.3" font-size="9.8" fill="#d55e00" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" text-anchor="end" font-weight="bold">KO L5 -69.6%</text>
+  <text x="556.0" y="526.8" font-size="9.8" fill="#d55e00" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" text-anchor="end" font-weight="bold">KO -66.0%</text>
+  <text x="556.0" y="556.8" font-size="9.8" fill="#0072b2" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" text-anchor="end">EN -64.9%</text>
+  <rect x="104.0" y="506.0" width="266.0" height="46.0" fill="#fff7ed" stroke="#d55e00" stroke-width="1" rx="4"/>
+  <text x="112.0" y="523.0" font-size="10" fill="#b91c1c" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" font-weight="bold">L5-&gt;L6 KO cliff: -69.6% -&gt; -66.0% (+3.6pp)</text>
+  <text x="112.0" y="540.0" font-size="9.5" fill="#475569" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif">Ratio 3.29x-&gt;6.08x (needs 6.81x to offset cache)</text>
+  <line x1="370.0" y1="535.0" x2="458.0" y2="545.3" stroke="#d55e00" stroke-width="1.1" stroke-dasharray="3 2"/>
+  <text x="112.0" y="584.0" font-size="10.5" fill="#0f172a" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" text-anchor="middle">L1</text>
+  <text x="200.0" y="584.0" font-size="10.5" fill="#0f172a" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" text-anchor="middle">L2</text>
+  <text x="288.0" y="584.0" font-size="10.5" fill="#0f172a" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" text-anchor="middle">L3</text>
+  <text x="376.0" y="584.0" font-size="10.5" fill="#0f172a" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" text-anchor="middle">L4</text>
+  <text x="464.0" y="584.0" font-size="10.5" fill="#0f172a" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" text-anchor="middle">L5</text>
+  <text x="552.0" y="584.0" font-size="10.5" fill="#0f172a" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" text-anchor="middle">L6</text>
+  <text x="332.0" y="604.0" font-size="10" fill="#475569" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" text-anchor="middle">Structural Compression Level (L1–L3 lossless · L4–L6 lossy)</text>
+  <rect x="628.0" y="72.0" width="588.0" height="554.0" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" rx="8"/>
+  <rect x="644.0" y="86.0" width="556.0" height="24.0" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.1" rx="4"/>
+  <text x="656.0" y="102.0" font-size="11" fill="#6d28d9" font-family="'DejaVu Sans Mono','SFMono-Regular','Consolas',monospace" font-weight="bold">OFFLINE TOKENIZER MODEL · o200k_base · 0 LIVE API CALLS</text>
+  <text x="644.0" y="132.0" font-size="14" fill="#0f172a" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" font-weight="bold">B. Compression Ratio vs Reference Dangling &amp; Breakeven</text>
+  <text x="644.0" y="152.0" font-size="10.5" fill="#475569" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif">Whole-prompt o200k_base ratio vs dangling rate across all_judged (24 fixtures, 18 ref pairs/lang)</text>
+  <rect x="644.0" y="165.0" width="11.0" height="10.0" fill="#0072b2" rx="2"/>
+  <text x="660.0" y="174.0" font-size="9.8" fill="#0f172a" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif">EN Struct</text>
+  <rect x="728.0" y="165.0" width="11.0" height="10.0" fill="#d55e00" rx="2"/>
+  <text x="744.0" y="174.0" font-size="9.8" fill="#0f172a" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif">KO Struct</text>
+  <polygon points="822.0,164.8 827.2,174.4 816.8,174.4" fill="#ffffff" stroke="#0072b2" stroke-width="1.7"/>
+  <text x="833.0" y="174.0" font-size="9.8" fill="#0f172a" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif">EN Caveman</text>
+  <polygon points="926.0,164.8 931.2,174.4 920.8,174.4" fill="#ffffff" stroke="#d55e00" stroke-width="1.7"/>
+  <text x="937.0" y="174.0" font-size="9.8" fill="#0f172a" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif">KO Caveman</text>
+  <line x1="1030.0" y1="170.0" x2="1052.0" y2="170.0" stroke="#b91c1c" stroke-width="2" stroke-dasharray="5 3"/>
+  <text x="1058.0" y="174.0" font-size="9.8" fill="#b91c1c" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" font-weight="bold">Cache r* ceiling</text>
+  <rect x="1074.0" y="188.0" width="120.0" height="188.0" fill="#fef2f2"/>
+  <line x1="694.0" y1="376.0" x2="1194.0" y2="376.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="686.0" y="379.5" font-size="10" fill="#475569" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" text-anchor="end">0%</text>
+  <line x1="694.0" y1="338.4" x2="1194.0" y2="338.4" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="686.0" y="341.9" font-size="10" fill="#475569" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" text-anchor="end">10%</text>
+  <line x1="694.0" y1="300.8" x2="1194.0" y2="300.8" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="686.0" y="304.3" font-size="10" fill="#475569" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" text-anchor="end">20%</text>
+  <line x1="694.0" y1="263.2" x2="1194.0" y2="263.2" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="686.0" y="266.7" font-size="10" fill="#475569" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" text-anchor="end">30%</text>
+  <line x1="694.0" y1="225.6" x2="1194.0" y2="225.6" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="686.0" y="229.1" font-size="10" fill="#475569" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" text-anchor="end">40%</text>
+  <line x1="694.0" y1="188.0" x2="1194.0" y2="188.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="686.0" y="191.5" font-size="10" fill="#475569" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" text-anchor="end">50%</text>
+  <text x="652" y="282.0" font-size="10" fill="#475569" text-anchor="middle" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" transform="rotate(-90 652 282.0)">Dangling Rate %</text>
+  <line x1="694.0" y1="188.0" x2="694.0" y2="376.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="694.0" y="394.0" font-size="10" fill="#475569" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" text-anchor="middle">1.0x</text>
+  <line x1="805.1" y1="188.0" x2="805.1" y2="376.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="805.1" y="394.0" font-size="10" fill="#475569" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" text-anchor="middle">2.0x</text>
+  <line x1="916.2" y1="188.0" x2="916.2" y2="376.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="916.2" y="394.0" font-size="10" fill="#475569" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" text-anchor="middle">3.0x</text>
+  <line x1="1027.3" y1="188.0" x2="1027.3" y2="376.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="1027.3" y="394.0" font-size="10" fill="#475569" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" text-anchor="middle">4.0x</text>
+  <line x1="1138.4" y1="188.0" x2="1138.4" y2="376.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="1138.4" y="394.0" font-size="10" fill="#475569" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" text-anchor="middle">5.0x</text>
+  <line x1="694.0" y1="188.0" x2="694.0" y2="376.0" stroke="#475569" stroke-width="1.1"/>
+  <line x1="694.0" y1="376.0" x2="1194.0" y2="376.0" stroke="#475569" stroke-width="1.1"/>
+  <line x1="1074.0" y1="188.0" x2="1074.0" y2="376.0" stroke="#b91c1c" stroke-width="1.8" stroke-dasharray="6 4"/>
+  <line x1="1141.8" y1="188.0" x2="1141.8" y2="376.0" stroke="#7f1d1d" stroke-width="1.8" stroke-dasharray="3 3"/>
+  <text x="1068.0" y="202.0" font-size="10" fill="#b91c1c" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" text-anchor="end" font-weight="bold">4.42x</text>
+  <text x="1068.0" y="215.0" font-size="9.2" fill="#b91c1c" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" text-anchor="end">(α=1.25)</text>
+  <text x="1146.8" y="202.0" font-size="10" fill="#7f1d1d" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" font-weight="bold">5.03x</text>
+  <text x="1146.8" y="215.0" font-size="9.2" fill="#7f1d1d" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif">(α=1.00)</text>
+  <text x="1066.0" y="286.0" font-size="9.8" fill="#b91c1c" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" text-anchor="end" font-weight="bold">Cache breakeven</text>
+  <text x="1066.0" y="300.0" font-size="9.5" fill="#475569" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" text-anchor="end">No judged arm</text>
+  <text x="1066.0" y="314.0" font-size="9.5" fill="#475569" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" text-anchor="end">reaches 4.42x</text>
+  <polyline points="712.9,376.0 732.9,376.0 736.6,376.0 744.0,292.4 806.9,229.8 932.1,355.1" fill="none" stroke="#0072b2" stroke-width="1.9" opacity="0.85"/>
+  <polygon points="708.7,371.8 717.1,371.8 717.1,380.2 708.7,380.2" fill="#0072b2" stroke="#ffffff" stroke-width="1.2"/>
+  <polygon points="728.7,371.8 737.1,371.8 737.1,380.2 728.7,380.2" fill="#0072b2" stroke="#ffffff" stroke-width="1.2"/>
+  <polygon points="732.4,371.8 740.8,371.8 740.8,380.2 732.4,380.2" fill="#0072b2" stroke="#ffffff" stroke-width="1.2"/>
+  <polygon points="739.8,288.2 748.2,288.2 748.2,296.6 739.8,296.6" fill="#0072b2" stroke="#ffffff" stroke-width="1.2"/>
+  <polygon points="802.7,225.6 811.1,225.6 811.1,234.0 802.7,234.0" fill="#0072b2" stroke="#ffffff" stroke-width="1.2"/>
+  <polygon points="927.9,350.9 936.3,350.9 936.3,359.3 927.9,359.3" fill="#0072b2" stroke="#ffffff" stroke-width="1.2"/>
+  <polyline points="710.7,376.0 727.9,376.0 731.1,376.0 733.1,292.4 800.9,208.9 931.6,355.1" fill="none" stroke="#d55e00" stroke-width="1.9" opacity="0.85"/>
+  <circle cx="710.7" cy="376.0" r="4.4" fill="#d55e00" stroke="#ffffff" stroke-width="1.1"/>
+  <circle cx="727.9" cy="376.0" r="4.4" fill="#d55e00" stroke="#ffffff" stroke-width="1.1"/>
+  <circle cx="731.1" cy="376.0" r="4.4" fill="#d55e00" stroke="#ffffff" stroke-width="1.1"/>
+  <circle cx="733.1" cy="292.4" r="4.4" fill="#d55e00" stroke="#ffffff" stroke-width="1.1"/>
+  <circle cx="800.9" cy="208.9" r="4.4" fill="#d55e00" stroke="#ffffff" stroke-width="1.1"/>
+  <circle cx="931.6" cy="355.1" r="4.4" fill="#d55e00" stroke="#ffffff" stroke-width="1.1"/>
+  <polygon points="713.0,370.6 718.4,380.6 707.6,380.6" fill="#ffffff" stroke="#0072b2" stroke-width="1.8"/>
+  <polygon points="718.0,328.8 723.4,338.8 712.6,338.8" fill="#ffffff" stroke="#0072b2" stroke-width="1.8"/>
+  <polygon points="782.0,328.8 787.4,338.8 776.6,338.8" fill="#ffffff" stroke="#0072b2" stroke-width="1.8"/>
+  <polygon points="710.7,370.6 716.1,380.6 705.3,380.6" fill="#ffffff" stroke="#d55e00" stroke-width="1.8"/>
+  <polygon points="711.8,245.3 717.2,255.3 706.4,255.3" fill="#ffffff" stroke="#d55e00" stroke-width="1.8"/>
+  <polygon points="777.1,307.9 782.5,317.9 771.7,317.9" fill="#ffffff" stroke="#d55e00" stroke-width="1.8"/>
+  <text x="822.9" y="211.9" font-size="9.8" fill="#0f172a" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" font-weight="bold">L5 peak: KO 44.4% · EN 38.9%</text>
+  <line x1="717.8" y1="250.7" x2="826.0" y2="250.7" stroke="#d55e00" stroke-width="0.9" stroke-dasharray="2 2"/>
+  <text x="830.0" y="254.2" font-size="9.5" fill="#d55e00" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" font-weight="bold">caveman_full KO 33.3% (1.16x)</text>
+  <line x1="783.1" y1="313.3" x2="826.0" y2="304.0" stroke="#b45309" stroke-width="0.9" stroke-dasharray="2 2"/>
+  <text x="830.0" y="300.0" font-size="9.5" fill="#b45309" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" font-weight="bold">caveman_ultra (1.75–1.79x):</text>
+  <text x="830.0" y="314.0" font-size="9.2" fill="#475569" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif">15/18 non-intact (dangling+lost)</text>
+  <text x="941.6" y="358.1" font-size="9.5" fill="#0f172a" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" font-weight="bold">L6 (3.14x): 16/18 both_lost</text>
+  <text x="754.0" y="369.0" font-size="9.2" fill="#0f766e" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" font-weight="bold">L1–L3 &amp; lite: 0% dangling</text>
+  <text x="944.0" y="412.0" font-size="10" fill="#475569" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" text-anchor="middle">Whole-Prompt o200k_base Compression Ratio (baseline / compressed)</text>
+  <line x1="644.0" y1="426.0" x2="1198.0" y2="426.0" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="644.0" y="444.0" font-size="11" fill="#0f172a" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" font-weight="bold">KO vs EN Token Reduction (o200k vs Bytes) &amp; Output-Protocol Cost Tradeoff</text>
+  <rect x="644.0" y="451.0" width="554.0" height="18.0" fill="#e2e8f0" rx="2"/>
+  <text x="650.0" y="464.0" font-size="9.8" fill="#0f172a" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" font-weight="bold">Arm / Scope</text>
+  <text x="814.0" y="464.0" font-size="9.8" fill="#0072b2" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" font-weight="bold">EN o200k (Bytes)</text>
+  <text x="944.0" y="464.0" font-size="9.8" fill="#d55e00" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" font-weight="bold">KO o200k (Bytes)</text>
+  <text x="1070.0" y="464.0" font-size="9.8" fill="#0f172a" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" font-weight="bold">Key Signal</text>
+  <text x="650.0" y="486.0" font-size="9.6" fill="#0f172a" font-family="'DejaVu Sans Mono','SFMono-Regular','Consolas',monospace">structural_l2 (judged)</text>
+  <text x="814.0" y="486.0" font-size="9.6" fill="#0072b2" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" font-weight="bold">+25.9% (+20.9%)</text>
+  <text x="944.0" y="486.0" font-size="9.6" fill="#d55e00" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" font-weight="bold">+23.4% (+19.8%)</text>
+  <text x="1070.0" y="486.0" font-size="9.4" fill="#475569" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif">0 dang · 5 drop&lt;1k</text>
+  <rect x="644.0" y="494.0" width="554.0" height="19.0" fill="#f1f5f9" rx="2"/>
+  <text x="650.0" y="507.0" font-size="9.6" fill="#0f172a" font-family="'DejaVu Sans Mono','SFMono-Regular','Consolas',monospace">caveman_lite (judged)</text>
+  <text x="814.0" y="507.0" font-size="9.6" fill="#0072b2" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" font-weight="bold">+14.6% (+11.0%)</text>
+  <text x="944.0" y="507.0" font-size="9.6" fill="#d55e00" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" font-weight="bold">+13.1% (+10.3%)</text>
+  <text x="1070.0" y="507.0" font-size="9.4" fill="#475569" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif">0 dang · 4 drop&lt;1k</text>
+  <text x="650.0" y="528.0" font-size="9.6" fill="#0f172a" font-family="'DejaVu Sans Mono','SFMono-Regular','Consolas',monospace">caveman_ultra (judged)</text>
+  <text x="814.0" y="528.0" font-size="9.6" fill="#0072b2" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" font-weight="bold">+44.2% (+41.9%)</text>
+  <text x="944.0" y="528.0" font-size="9.6" fill="#d55e00" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" font-weight="bold">+42.8% (+38.9%)</text>
+  <text x="1070.0" y="528.0" font-size="9.4" fill="#475569" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif">lossy · 15/18 lost</text>
+  <rect x="644.0" y="536.0" width="554.0" height="19.0" fill="#f1f5f9" rx="2"/>
+  <text x="650.0" y="549.0" font-size="9.6" fill="#0f172a" font-family="'DejaVu Sans Mono','SFMono-Regular','Consolas',monospace">caveman_ultra (prose)</text>
+  <text x="814.0" y="549.0" font-size="9.6" fill="#0072b2" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" font-weight="bold">+74.7% (+74.7%)</text>
+  <text x="944.0" y="549.0" font-size="9.6" fill="#d55e00" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" font-weight="bold">+54.2% (+56.6%)</text>
+  <text x="1070.0" y="549.0" font-size="9.4" fill="#475569" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif">-20.6pp KO lag</text>
+  <text x="650.0" y="570.0" font-size="9.6" fill="#0f172a" font-family="'DejaVu Sans Mono','SFMono-Regular','Consolas',monospace">caveman_out_lite (6x)</text>
+  <text x="814.0" y="570.0" font-size="9.6" fill="#0072b2" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" font-weight="bold">+36 sys tok</text>
+  <text x="944.0" y="570.0" font-size="9.6" fill="#d55e00" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" font-weight="bold">+56 sys tok</text>
+  <text x="1070.0" y="570.0" font-size="9.4" fill="#475569" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif">BE 6-9 / 395 tog</text>
+  <text x="644.0" y="604.0" font-size="9.8" fill="#6d28d9" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif" font-weight="bold">Deterministic grader stress probe (synthetic, 0 live calls): 20/20 PASS/FAIL invariants verified.</text>
+  <text x="28.0" y="646.0" font-size="10" fill="#475569" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif">Panel A [LIVE API RECORDED]: gpt-5.4 6-run variance (2026-08-29, n=972, tokenizer: unverified) &amp; gpt-5-6-sol cold-start sweep (2026-08-30, n=126 of 540, α=1.25, β=0.10).</text>
+  <text x="28.0" y="663.0" font-size="10" fill="#475569" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif">Panel B [OFFLINE MODEL · 0 LIVE API CALLS]: deterministic tiktoken o200k_base over data/public/ (24 judged + 4 prose). Breakeven Eq. 6: r* = 1/(α - ρ(α-β)), ρ=0.8902.</text>
+  <text x="28.0" y="680.0" font-size="10" fill="#475569" font-family="'Inter','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',Arial,sans-serif">Strict separation: Panel A reports API billable tokens &amp; published Pay-as-you-go rates; Panel B reports local diagnostic tokens &amp; reference-pair integrity (never mixed with pass rate).</text>
+</svg>

@@ -1,0 +1,104 @@
+{
+  "task_id": "test_generation_002_ko",
+  "family": "test_generation",
+  "lang": "ko",
+  "system": "당신은 테스트를 쓰는 개발자다. 제공된 tool output 에 근거해서만 판단하고, tool output 에 없는 내용은 추측하지 않는다. 요구한 출력 형식을 그대로 지킨다.",
+  "instruction": "tool output 의 spec 과 implementation 을 함께 보고, 이 구현을 검증하는 **unit test 를 작성하라.**\n\n- `retry_delay.py` 을 import 해서 `retry_delay` 를 호출한다. **구현을 test 파일 안에 다시 쓰지 않는다** — 다시 쓰면 대상이 아니라 사본을 재게 된다.\n- spec 의 규칙 5개 각각에 대해 **최소 하나씩** test case 를 쓴다. 전체 5개 이상이어야 한다.\n- 주어진 implementation 은 spec 을 만족한다고 본다. 따라서 **작성한 test 는 이 구현에서 전부 통과해야 하고**, spec 을 어긴 구현이라면 실패해야 한다.\n- standard library 만 쓸 수 있다. `unittest` 를 쓰거나 `test_` 로 시작하는 함수를 그대로 정의한다. **pytest 는 설치되어 있지 않다.**\n- network 접근과 외부 process 실행은 차단되어 있다.\n\n출력 형식: 설명 없이 **하나의 ```python code block** 에 test 파일 전체를 담는다.",
+  "tool_outputs": [
+    {
+      "label": "spec",
+      "kind": "json",
+      "content": "{\n  \"title\": \"재시도 대기 시간 계산\",\n  \"module\": \"retry_delay.py\",\n  \"function\": \"retry_delay\",\n  \"signature\": \"retry_delay(attempt: int, base_ms: int, factor: float, max_ms: int) -> int\",\n  \"rules\": [\n    {\n      \"id\": 1,\n      \"rule\": \"attempt 는 1부터 센다. attempt 1 의 대기 시간은 base_ms 그대로다.\"\n    },\n    {\n      \"id\": 2,\n      \"rule\": \"attempt 가 하나 올라갈 때마다 대기 시간에 factor 를 한 번 더 곱한다.\"\n    },\n    {\n      \"id\": 3,\n      \"rule\": \"대기 시간은 max_ms 를 넘지 않는다. 넘으면 max_ms 로 자른다.\"\n    },\n    {\n      \"id\": 4,\n      \"rule\": \"반환값은 밀리초 단위 int 다.\"\n    },\n    {\n      \"id\": 5,\n      \"rule\": \"attempt 가 1 미만이거나 base_ms · max_ms 가 음수면 ValueError 를 발생시킨다.\"\n    }\n  ],\n  \"examples\": [\n    {\n      \"attempt\": 1,\n      \"base_ms\": 200,\n      \"factor\": 2,\n      \"max_ms\": 5000,\n      \"expected\": 200,\n      \"note\": \"first wait is base_ms\"\n    },\n    {\n      \"attempt\": 2,\n      \"base_ms\": 200,\n      \"factor\": 2,\n      \"max_ms\": 5000,\n      \"expected\": 400,\n      \"note\": \"doubled once\"\n    },\n    {\n      \"attempt\": 3,\n      \"base_ms\": 200,\n      \"factor\": 2,\n      \"max_ms\": 5000,\n      \"expected\": 800,\n      \"note\": \"doubled twice\"\n    },\n    {\n      \"attempt\": 5,\n      \"base_ms\": 200,\n      \"factor\": 2,\n      \"max_ms\": 5000,\n      \"expected\": 3200,\n      \"note\": \"still under the cap\"\n    },\n    {\n      \"attempt\": 6,\n      \"base_ms\": 200,\n      \"factor\": 2,\n      \"max_ms\": 5000,\n      \"expected\": 5000,\n      \"note\": \"capped at max_ms\"\n    },\n    {\n      \"attempt\": 9,\n      \"base_ms\": 200,\n      \"factor\": 2,\n      \"max_ms\": 5000,\n      \"expected\": 5000,\n      \"note\": \"stays at the cap\"\n    }\n  ]\n}"
+    },
+    {
+      "label": "implementation",
+      "kind": "code",
+      "content": "def retry_delay(attempt, base_ms, factor, max_ms):\n    \"\"\"Milliseconds to wait before the given 1-based retry attempt.\"\"\"\n    if attempt < 1:\n        raise ValueError(\"attempt must be >= 1\")\n    if base_ms < 0 or max_ms < 0:\n        raise ValueError(\"delays must not be negative\")\n    delay = base_ms * (factor ** (attempt - 1))\n    if delay > max_ms:\n        return max_ms\n    return int(delay)\n"
+    },
+    {
+      "label": "retry_log",
+      "kind": "log",
+      "content": "[2026-08-28T14:02:11Z] INFO  retry: 시도 1/6 실패 (503) — 200ms 대기\n[2026-08-28T14:02:11Z] INFO  retry: 시도 2/6 실패 (503) — 400ms 대기\n[2026-08-28T14:02:12Z] INFO  retry: 시도 3/6 실패 (503) — 800ms 대기\n[2026-08-28T14:02:13Z] INFO  retry: 시도 4/6 실패 (503) — 1600ms 대기\n[2026-08-28T14:02:14Z] INFO  retry: 시도 5/6 실패 (503) — 3200ms 대기\n[2026-08-28T14:02:18Z] INFO  retry: 시도 6/6 실패 (503) — 5000ms 대기 (max_ms 로 잘림)\n[2026-08-28T14:02:23Z] ERROR retry: 재시도 한도 소진\n"
+    }
+  ],
+  "judge": {
+    "type": "run_generated_tests",
+    "module": "retry_delay.py",
+    "source_from": "implementation",
+    "min_tests": 5,
+    "defects": [
+      {
+        "name": "first_attempt_already_multiplied",
+        "why": "attempt 1 에서 이미 factor 를 한 번 곱해 첫 대기가 base_ms 가 아니다 (규칙 1 위반)",
+        "replace": [
+          {
+            "old": "delay = base_ms * (factor ** (attempt - 1))",
+            "new": "delay = base_ms * (factor ** attempt)"
+          }
+        ]
+      },
+      {
+        "name": "cap_not_applied",
+        "why": "max_ms 로 자르지 않아 대기 시간이 상한을 넘는다 (규칙 3 위반)",
+        "replace": [
+          {
+            "old": "    if delay > max_ms:\n        return max_ms\n",
+            "new": ""
+          }
+        ]
+      },
+      {
+        "name": "accepts_attempt_zero",
+        "why": "attempt 0 을 거르지 않아 base_ms 보다 짧은 대기를 낸다 (규칙 5 위반)",
+        "replace": [
+          {
+            "old": "if attempt < 1:",
+            "new": "if attempt < 0:"
+          }
+        ]
+      },
+      {
+        "name": "negative_max_accepted",
+        "why": "max_ms 가 음수인 호출을 거르지 않는다 (규칙 5 위반)",
+        "replace": [
+          {
+            "old": "if base_ms < 0 or max_ms < 0:",
+            "new": "if base_ms < 0:"
+          }
+        ]
+      }
+    ],
+    "self_test": "import unittest\n\nfrom retry_delay import retry_delay\n\n\nclass RetryDelayTests(unittest.TestCase):\n    def test_first_attempt_is_base(self):\n        self.assertEqual(retry_delay(1, 200, 2, 5000), 200)\n\n    def test_each_attempt_multiplies_once_more(self):\n        self.assertEqual(retry_delay(2, 200, 2, 5000), 400)\n        self.assertEqual(retry_delay(3, 200, 2, 5000), 800)\n\n    def test_wait_is_capped(self):\n        self.assertEqual(retry_delay(6, 200, 2, 5000), 5000)\n        self.assertEqual(retry_delay(9, 200, 2, 5000), 5000)\n\n    def test_returns_int_milliseconds(self):\n        self.assertIsInstance(retry_delay(2, 200, 1.5, 5000), int)\n\n    def test_rejects_attempt_below_one(self):\n        with self.assertRaises(ValueError):\n            retry_delay(0, 200, 2, 5000)\n\n    def test_rejects_negative_bounds(self):\n        with self.assertRaises(ValueError):\n            retry_delay(1, 200, 2, -1)\n        with self.assertRaises(ValueError):\n            retry_delay(1, -1, 2, 5000)\n"
+  },
+  "reference_pairs": [
+    {
+      "name": "cap_rule_and_capped_wait",
+      "definition": "대기 시간은 max_ms 를 넘지 않는다. 넘으면 max_ms 로 자른다.",
+      "use": "시도 6/6 실패 (503) — 5000ms 대기 (max_ms 로 잘림)",
+      "note": "로그 줄은 5000ms 가 상한이라는 사실을 적지 않는다. spec 의 상한 규칙이 사라지면 그 값이 계산 결과인지 잘린 값인지 알 수 없다."
+    }
+  ],
+  "source": {
+    "origin": "synthetic",
+    "license": "CC0-1.0",
+    "generated_by": "hand-written (실행 기반 판정기 도입, 2026-08-29)",
+    "real_identifiers": "none — 조직·인물·시스템 식별자를 넣지 않았다"
+  },
+  "meta": {
+    "pair": "test_generation_002_en",
+    "authored_in": "ko",
+    "derived_from": null,
+    "module": "retry_delay.py",
+    "function": "retry_delay",
+    "defect_count": 4,
+    "why_defects": [
+      "attempt 1 에서 이미 factor 를 한 번 곱해 첫 대기가 base_ms 가 아니다 (규칙 1 위반)",
+      "max_ms 로 자르지 않아 대기 시간이 상한을 넘는다 (규칙 3 위반)",
+      "attempt 0 을 거르지 않아 base_ms 보다 짧은 대기를 낸다 (규칙 5 위반)",
+      "max_ms 가 음수인 호출을 거르지 않는다 (규칙 5 위반)"
+    ],
+    "compression_sensitivity_hint": "json",
+    "notes": "상한 자르기 규칙이 spec 에만 있고 로그에는 결과만 남는다. 로그 중복 축약이 시도 6 줄을 지우면 상한을 확인할 실측 예가 사라진다.",
+    "language_mix": "한국어 본문 + 영어 IT 용어 혼합. 코드와 spec 의 식별자·규칙 값은 두 언어가 공유하므로 언어 차이는 본문에서만 난다. 분포는 `python -m src.tasks.language_mix` 로 잰다."
+  }
+}
